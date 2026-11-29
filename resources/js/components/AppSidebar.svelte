@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { Link } from '@inertiajs/svelte';
-    import BookOpen from '@lucide/svelte/icons/book-open';
-    import FolderGit2 from '@lucide/svelte/icons/folder-git-2';
+    import { Link, page } from '@inertiajs/svelte';
+    import KeyRound from '@lucide/svelte/icons/key-round';
     import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+    import MessageSquare from '@lucide/svelte/icons/message-square';
+    import ShieldCheck from '@lucide/svelte/icons/shield-check';
     import type { Snippet } from 'svelte';
     import AppLogo from '@/components/AppLogo.svelte';
-    import NavFooter from '@/components/NavFooter.svelte';
     import NavMain from '@/components/NavMain.svelte';
     import NavUser from '@/components/NavUser.svelte';
     import {
@@ -19,6 +19,9 @@
     } from '@/components/ui/sidebar';
     import { toUrl } from '@/lib/utils';
     import { dashboard } from '@/routes';
+    import { index as adminQuotasIndex } from '@/routes/admin/quotas';
+    import { index as apiKeysIndex } from '@/routes/api-keys';
+    import { index as messagesIndex } from '@/routes/messages';
     import type { NavItem } from '@/types';
 
     let {
@@ -27,26 +30,34 @@
         children?: Snippet;
     } = $props();
 
-    const mainNavItems: NavItem[] = [
+    const isAdmin = $derived(page.props.auth.user?.role === 'admin');
+
+    const mainNavItems = $derived<NavItem[]>([
         {
             title: 'Dashboard',
             href: dashboard(),
             icon: LayoutGrid,
         },
-    ];
-
-    const footerNavItems: NavItem[] = [
         {
-            title: 'Repository',
-            href: 'https://github.com/laravel/svelte-starter-kit',
-            icon: FolderGit2,
+            title: 'API Keys',
+            href: apiKeysIndex(),
+            icon: KeyRound,
         },
         {
-            title: 'Documentation',
-            href: 'https://laravel.com/docs/starter-kits#svelte',
-            icon: BookOpen,
+            title: 'Messages',
+            href: messagesIndex(),
+            icon: MessageSquare,
         },
-    ];
+        ...(isAdmin
+            ? [
+                  {
+                      title: 'Admin Panel',
+                      href: adminQuotasIndex(),
+                      icon: ShieldCheck,
+                  },
+              ]
+            : []),
+    ]);
 </script>
 
 <Sidebar collapsible="icon" variant="inset">
@@ -73,7 +84,6 @@
     </SidebarContent>
 
     <SidebarFooter>
-        <NavFooter items={footerNavItems} />
         <NavUser />
     </SidebarFooter>
 </Sidebar>
