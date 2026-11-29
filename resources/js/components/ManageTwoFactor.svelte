@@ -2,6 +2,8 @@
     import { Form } from '@inertiajs/svelte';
     import ShieldCheck from '@lucide/svelte/icons/shield-check';
     import { onDestroy } from 'svelte';
+    import StatusPill from '@/components/design/StatusPill.svelte';
+    import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import Heading from '@/components/Heading.svelte';
     import TwoFactorRecoveryCodes from '@/components/TwoFactorRecoveryCodes.svelte';
     import TwoFactorSetupModal from '@/components/TwoFactorSetupModal.svelte';
@@ -28,16 +30,22 @@
 </script>
 
 {#if canManageTwoFactor}
-    <div class="space-y-6">
-        <Heading
-            variant="small"
-            title="Two-factor authentication"
-            description="Manage your two-factor authentication settings"
-        />
+    <SurfaceCard tone="raised" padding="md" class="space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <Heading
+                variant="small"
+                title="Two-factor authentication"
+                description="Manage your two-factor authentication settings"
+            />
+            <StatusPill
+                label={twoFactorEnabled ? 'Enabled' : 'Disabled'}
+                variant={twoFactorEnabled ? 'success' : 'neutral'}
+            />
+        </div>
 
         {#if !twoFactorEnabled}
-            <div class="flex flex-col items-start justify-start space-y-4">
-                <p class="text-muted-foreground text-sm">
+            <div class="flex flex-col items-start justify-start space-y-5">
+                <p class="text-sm leading-relaxed text-muted-foreground">
                     When you enable two-factor authentication, you will be
                     prompted for a secure pin during login. This pin can be
                     retrieved from a TOTP-supported application on your phone.
@@ -45,7 +53,10 @@
 
                 <div>
                     {#if twoFactorAuth.hasSetupData()}
-                        <Button onclick={() => (showSetupModal = true)}>
+                        <Button
+                            class="h-11 cursor-pointer rounded-2xl px-5 font-semibold"
+                            onclick={() => (showSetupModal = true)}
+                        >
                             <ShieldCheck class="size-4" />Continue setup
                         </Button>
                     {:else}
@@ -54,7 +65,11 @@
                             onSuccess={() => (showSetupModal = true)}
                         >
                             {#snippet children({ processing })}
-                                <Button type="submit" disabled={processing}>
+                                <Button
+                                    type="submit"
+                                    class="h-11 cursor-pointer rounded-2xl px-5 font-semibold"
+                                    disabled={processing}
+                                >
                                     Enable 2FA
                                 </Button>
                             {/snippet}
@@ -63,8 +78,8 @@
                 </div>
             </div>
         {:else}
-            <div class="flex flex-col items-start justify-start space-y-4">
-                <p class="text-muted-foreground text-sm">
+            <div class="flex flex-col items-start justify-start space-y-5">
+                <p class="text-sm leading-relaxed text-muted-foreground">
                     You will be prompted for a secure, random pin during login,
                     which you can retrieve from the TOTP-supported application
                     on your phone.
@@ -76,6 +91,7 @@
                             <Button
                                 variant="destructive"
                                 type="submit"
+                                class="h-11 cursor-pointer rounded-2xl px-5 font-semibold"
                                 disabled={processing}
                             >
                                 Disable 2FA
@@ -93,5 +109,5 @@
             {requiresConfirmation}
             {twoFactorEnabled}
         />
-    </div>
+    </SurfaceCard>
 {/if}

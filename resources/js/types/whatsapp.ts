@@ -28,6 +28,18 @@ export type ApiKeyItem = {
     created_at: string | null;
 };
 
+export type SharedGatewayInfo = {
+    id: string;
+    name: string;
+    status: DeviceStatus;
+    is_shared: boolean;
+    last_connected_at: string | null;
+    created_at: string | null;
+};
+
+/**
+ * @deprecated Use SharedGatewayInfo for client-facing gateway props.
+ */
 export type Device = {
     id: string;
     name: string;

@@ -3,7 +3,13 @@
     import { getContext } from 'svelte';
     import { DIALOG_CONTEXT, type DialogContext } from './context';
 
-    let { asChild = false, children }: { asChild?: boolean; children?: Snippet<[Record<string, unknown>]> } = $props();
+    let {
+        asChild = false,
+        children,
+    }: {
+        asChild?: boolean;
+        children?: Snippet<[Record<string, unknown>]>;
+    } = $props();
 
     const { setOpen } = getContext<DialogContext>(DIALOG_CONTEXT);
 
@@ -11,7 +17,7 @@
 </script>
 
 {#if asChild}
-    {@render children?.({ onClick: handleClick })}
+    {@render children?.({ onClick: handleClick, onclick: handleClick })}
 {:else}
     <button type="button" onclick={handleClick}>
         {@render children?.({})}

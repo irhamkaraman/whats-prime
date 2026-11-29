@@ -11,6 +11,6 @@
 
 <Separator
 	data-slot="select-separator"
-	class={cn("bg-border pointer-events-none -mx-1 my-1 h-px", className)}
+	class={cn('pointer-events-none -mx-1 my-1 h-1.5 bg-transparent', className)}
 	{...restProps}
 />

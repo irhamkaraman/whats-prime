@@ -14,6 +14,7 @@
 <script lang="ts">
     import AppearanceTabs from '@/components/AppearanceTabs.svelte';
     import AppHead from '@/components/AppHead.svelte';
+    import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import Heading from '@/components/Heading.svelte';
 </script>
 
@@ -21,11 +22,11 @@
 
 <h1 class="sr-only">Appearance settings</h1>
 
-<div class="space-y-6">
+<SurfaceCard tone="raised" padding="md" class="space-y-6">
     <Heading
         variant="small"
         title="Appearance settings"
         description="Update the appearance settings for your account"
     />
     <AppearanceTabs />
-</div>
+</SurfaceCard>

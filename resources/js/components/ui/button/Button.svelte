@@ -17,23 +17,25 @@
     };
 
     const base =
-        'inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
+        'inline-flex items-center justify-center gap-2 rounded-xl border-0 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50';
 
     const variants: Record<Variant, string> = {
-        default: 'bg-primary text-primary-foreground shadow hover:bg-primary/90',
+        default:
+            'bg-primary text-primary-foreground shadow-none hover:bg-primary/90',
         secondary:
-            'bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
+            'bg-secondary text-secondary-foreground shadow-none hover:bg-[var(--surface-elevated)]',
+        ghost: 'hover:bg-[var(--surface-subtle)] hover:text-foreground',
         destructive:
-            'bg-destructive text-white shadow hover:bg-destructive/90 dark:bg-destructive/60',
-        outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
+            'bg-destructive text-destructive-foreground shadow-none hover:bg-destructive/90',
+        outline:
+            'bg-[var(--surface-subtle)] text-foreground shadow-none hover:bg-[var(--surface-elevated)]',
         link: 'text-primary underline-offset-4 hover:underline',
     };
 
     const sizes: Record<Size, string> = {
-        default: 'h-9 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-10 rounded-md px-8',
+        default: 'h-10 px-4 py-2',
+        sm: 'h-8 rounded-lg px-3 text-xs',
+        lg: 'h-11 rounded-xl px-7 text-sm',
         icon: 'h-9 w-9',
     };
 
@@ -61,7 +63,7 @@
 {#if asChild}
     {@render children?.({ class: classes(), ...rest })}
 {:else}
-    <button class={classes()} type={type} {...rest}>
+    <button class={classes()} {type} {...rest}>
         {@render children?.({})}
     </button>
 {/if}

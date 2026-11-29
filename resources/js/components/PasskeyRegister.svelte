@@ -1,5 +1,6 @@
 <script lang="ts">
     import { usePasskeyRegister } from '@laravel/passkeys/svelte';
+    import KeyRound from '@lucide/svelte/icons/key-round';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
@@ -11,7 +12,11 @@
         onSuccess?: () => void;
     } = $props();
 
-    const getDefaultPasskeyName = () => {
+    const getDefaultPasskeyName = (): string => {
+        if (typeof navigator === 'undefined') {
+            return '';
+        }
+
         const ua = navigator.userAgent;
 
         const browser = [
@@ -37,13 +42,13 @@
     let showForm = $state(false);
     const passkeyRegister = usePasskeyRegister({
         onSuccess: () => {
-            name = '';
+            name = getDefaultPasskeyName();
             showForm = false;
             onSuccess?.();
         },
     });
 
-    const handleSubmit = async (event: SubmitEvent) => {
+    const handleSubmit = async (event: SubmitEvent): Promise<void> => {
         event.preventDefault();
 
         if (!name.trim()) {
@@ -53,24 +58,31 @@
         await passkeyRegister.register(name.trim());
     };
 
-    const handleCancel = () => {
+    const handleCancel = (): void => {
         showForm = false;
-        name = '';
+        name = getDefaultPasskeyName();
     };
 </script>
 
 {#if !passkeyRegister.isSupported}
-    <div class="text-sm text-muted-foreground">
+    <div
+        class="rounded-2xl bg-[var(--surface-subtle)] px-4 py-3 text-sm text-muted-foreground"
+    >
         Passkeys are not supported in this browser.
     </div>
 {:else if !showForm}
-    <Button variant="outline" onclick={() => (showForm = true)}>
+    <Button
+        variant="secondary"
+        class="h-11 cursor-pointer rounded-2xl px-5 font-semibold"
+        onclick={() => (showForm = true)}
+    >
+        <KeyRound class="size-4 text-[#E43D12]" />
         Add passkey
     </Button>
 {:else}
     <form
         onsubmit={handleSubmit}
-        class="space-y-4 rounded-lg border border-border bg-muted/50 p-4"
+        class="space-y-5 rounded-3xl bg-[var(--surface-subtle)] p-5 sm:p-6"
     >
         <div class="grid gap-2">
             <Label for="passkey-name">Passkey name</Label>
@@ -79,10 +91,10 @@
                 type="text"
                 bind:value={name}
                 placeholder="e.g., MacBook Pro, iPhone"
-                class="mt-1 block w-full border-foreground/20"
+                class="h-11 rounded-2xl bg-[var(--surface-raised)]"
                 autofocus
             />
-            <p class="text-xs text-muted-foreground">
+            <p class="text-xs leading-relaxed text-muted-foreground">
                 A name helps you identify this passkey later.
             </p>
         </div>
@@ -91,16 +103,22 @@
             <InputError message={passkeyRegister.error} />
         {/if}
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-3">
             <Button
                 type="submit"
+                class="h-11 cursor-pointer rounded-2xl px-5 font-semibold"
                 disabled={passkeyRegister.isLoading || !name.trim()}
             >
                 {passkeyRegister.isLoading
                     ? 'Registering...'
                     : 'Register passkey'}
             </Button>
-            <Button type="button" variant="ghost" onclick={handleCancel}>
+            <Button
+                type="button"
+                variant="ghost"
+                class="h-11 cursor-pointer rounded-2xl px-4"
+                onclick={handleCancel}
+            >
                 Cancel
             </Button>
         </div>

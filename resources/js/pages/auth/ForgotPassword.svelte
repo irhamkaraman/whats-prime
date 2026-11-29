@@ -27,13 +27,15 @@
 <AppHead title="Forgot password" />
 
 {#if status}
-    <div class="mb-4 text-center text-sm font-medium text-green-600">
+    <div
+        class="mb-6 rounded-2xl bg-emerald-500/15 px-4 py-3 text-center text-sm font-medium text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"
+    >
         {status}
     </div>
 {/if}
 
 <div class="space-y-6">
-    <Form {...email.form()}>
+    <Form {...email.form()} class="space-y-6">
         {#snippet children({ errors, processing })}
             <div class="grid gap-2">
                 <Label for="email">Email address</Label>
@@ -43,21 +45,20 @@
                     name="email"
                     autocomplete="off"
                     placeholder="email@example.com"
+                    class="h-11 rounded-2xl"
                 />
                 <InputError message={errors.email} />
             </div>
 
-            <div class="my-6 flex items-center justify-start">
-                <Button
-                    type="submit"
-                    class="w-full"
-                    disabled={processing}
-                    data-test="email-password-reset-link-button"
-                >
-                    {#if processing}<Spinner />{/if}
-                    Email password reset link
-                </Button>
-            </div>
+            <Button
+                type="submit"
+                class="h-11 w-full cursor-pointer rounded-2xl font-semibold"
+                disabled={processing}
+                data-test="email-password-reset-link-button"
+            >
+                {#if processing}<Spinner />{/if}
+                Email password reset link
+            </Button>
         {/snippet}
     </Form>
 

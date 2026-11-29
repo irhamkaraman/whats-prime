@@ -39,12 +39,12 @@
                     {/snippet}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                    class="w-full min-w-0 rounded-lg"
+                    class="w-full min-w-56 rounded-2xl"
                     side={$sidebarState === 'collapsed' && !$isMobile
                         ? 'left'
                         : 'top'}
                     align="end"
-                    sideOffset={4}
+                    sideOffset={6}
                 >
                     <UserMenuContent {user} />
                 </DropdownMenuContent>

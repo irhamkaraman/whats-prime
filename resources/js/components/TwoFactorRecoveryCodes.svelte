@@ -6,14 +6,8 @@
     import RefreshCw from '@lucide/svelte/icons/refresh-cw';
     import { onMount, tick } from 'svelte';
     import AlertError from '@/components/AlertError.svelte';
+    import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import { Button } from '@/components/ui/button';
-    import {
-        Card,
-        CardContent,
-        CardDescription,
-        CardHeader,
-        CardTitle,
-    } from '@/components/ui/card';
     import { twoFactorAuthState } from '@/lib/twoFactorAuth.svelte';
     import { regenerateRecoveryCodes } from '@/routes/two-factor';
 
@@ -21,7 +15,7 @@
     let isRecoveryCodesVisible = $state(false);
     let recoveryCodeSectionRef = $state<HTMLDivElement | undefined>();
 
-    async function toggleRecoveryCodesVisibility() {
+    async function toggleRecoveryCodesVisibility(): Promise<void> {
         if (
             !isRecoveryCodesVisible &&
             !twoFactorAuth.state.recoveryCodesList.length
@@ -44,83 +38,93 @@
     });
 </script>
 
-<Card class="w-full">
-    <CardHeader>
-        <CardTitle class="flex gap-3">
-            <LockKeyhole class="size-4" />2FA recovery codes
-        </CardTitle>
-        <CardDescription>
+<SurfaceCard tone="subtle" padding="md" class="w-full space-y-5">
+    <div class="space-y-1.5">
+        <div
+            class="flex items-center gap-2.5 text-base font-semibold tracking-tight text-foreground"
+        >
+            <LockKeyhole class="size-4 text-[#E43D12]" />
+            <span>2FA recovery codes</span>
+        </div>
+        <p class="text-sm leading-relaxed text-muted-foreground">
             Recovery codes let you regain access if you lose your 2FA device.
             Store them in a secure password manager.
-        </CardDescription>
-    </CardHeader>
-    <CardContent>
-        <div
-            class="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between"
-        >
-            <Button onclick={toggleRecoveryCodesVisibility} class="w-fit">
-                {#if isRecoveryCodesVisible}
-                    <EyeOff class="size-4" />
-                {:else}
-                    <Eye class="size-4" />
-                {/if}
-                {isRecoveryCodesVisible ? 'Hide' : 'View'} recovery codes
-            </Button>
+        </p>
+    </div>
 
-            {#if isRecoveryCodesVisible && twoFactorAuth.state.recoveryCodesList.length}
-                <Form
-                    {...regenerateRecoveryCodes.form()}
-                    options={{ preserveScroll: true }}
-                    onSuccess={() => twoFactorAuth.fetchRecoveryCodes()}
-                >
-                    {#snippet children({ processing })}
-                        <Button
-                            variant="secondary"
-                            type="submit"
-                            disabled={processing}
-                        >
-                            <RefreshCw class="size-4" /> Regenerate codes
-                        </Button>
-                    {/snippet}
-                </Form>
-            {/if}
-        </div>
-        <div
-            class="relative overflow-hidden transition-all duration-300 {isRecoveryCodesVisible
-                ? 'h-auto opacity-100'
-                : 'h-0 opacity-0'}"
+    <div
+        class="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between"
+    >
+        <Button
+            onclick={toggleRecoveryCodesVisibility}
+            class="h-10 w-fit cursor-pointer rounded-xl px-4 font-semibold"
         >
-            {#if twoFactorAuth.state.errors.length}
-                <div class="mt-6">
-                    <AlertError errors={twoFactorAuth.state.errors} />
-                </div>
+            {#if isRecoveryCodesVisible}
+                <EyeOff class="size-4" />
             {:else}
-                <div class="mt-3 space-y-3">
-                    <div
-                        bind:this={recoveryCodeSectionRef}
-                        class="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
-                    >
-                        {#if !twoFactorAuth.state.recoveryCodesList.length}
-                            <div class="space-y-2">
-                                {#each { length: 8 } as _, n (n)}
-                                    <div
-                                        class="h-4 animate-pulse rounded bg-muted-foreground/20"
-                                    ></div>
-                                {/each}
-                            </div>
-                        {:else}
-                            {#each twoFactorAuth.state.recoveryCodesList as code, index (index)}
-                                <div>{code}</div>
-                            {/each}
-                        {/if}
-                    </div>
-                    <p class="text-xs text-muted-foreground select-none">
-                        Each recovery code can be used once to access your
-                        account and will be removed after use. If you need more,
-                        click <span class="font-bold">Regenerate codes</span> above.
-                    </p>
-                </div>
+                <Eye class="size-4" />
             {/if}
-        </div>
-    </CardContent>
-</Card>
+            {isRecoveryCodesVisible ? 'Hide' : 'View'} recovery codes
+        </Button>
+
+        {#if isRecoveryCodesVisible && twoFactorAuth.state.recoveryCodesList.length}
+            <Form
+                {...regenerateRecoveryCodes.form()}
+                options={{ preserveScroll: true }}
+                onSuccess={() => twoFactorAuth.fetchRecoveryCodes()}
+            >
+                {#snippet children({ processing })}
+                    <Button
+                        variant="secondary"
+                        type="submit"
+                        class="h-10 cursor-pointer rounded-xl px-4"
+                        disabled={processing}
+                    >
+                        <RefreshCw class="size-4" /> Regenerate codes
+                    </Button>
+                {/snippet}
+            </Form>
+        {/if}
+    </div>
+
+    <div
+        class="relative overflow-hidden transition-all duration-300 {isRecoveryCodesVisible
+            ? 'h-auto opacity-100'
+            : 'h-0 opacity-0'}"
+    >
+        {#if twoFactorAuth.state.errors.length}
+            <div class="mt-4">
+                <AlertError errors={twoFactorAuth.state.errors} />
+            </div>
+        {:else}
+            <div class="mt-2 space-y-3">
+                <div
+                    bind:this={recoveryCodeSectionRef}
+                    class="grid gap-1.5 rounded-2xl bg-[var(--surface-raised)] p-5 font-mono text-sm text-foreground sm:grid-cols-2"
+                >
+                    {#if !twoFactorAuth.state.recoveryCodesList.length}
+                        <div class="space-y-2 sm:col-span-2">
+                            {#each { length: 8 } as _, n (n)}
+                                <div
+                                    class="h-4 animate-pulse rounded-lg bg-[var(--surface-elevated)]"
+                                ></div>
+                            {/each}
+                        </div>
+                    {:else}
+                        {#each twoFactorAuth.state.recoveryCodesList as code, index (index)}
+                            <div>{code}</div>
+                        {/each}
+                    {/if}
+                </div>
+                <p class="text-xs leading-relaxed text-muted-foreground select-none">
+                    Each recovery code can be used once to access your account
+                    and will be removed after use. If you need more, click
+                    <span class="font-semibold text-foreground"
+                        >Regenerate codes</span
+                    >
+                    above.
+                </p>
+            </div>
+        {/if}
+    </div>
+</SurfaceCard>

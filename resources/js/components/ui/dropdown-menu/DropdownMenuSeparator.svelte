@@ -1,1 +1,1 @@
-<div class="my-1 h-px bg-border"></div>
+<div class="my-1.5 h-1.5 bg-transparent" role="separator"></div>

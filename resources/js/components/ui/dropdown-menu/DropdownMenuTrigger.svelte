@@ -5,6 +5,7 @@
 
     type TriggerProps = {
         onclick?: (event: MouseEvent) => void;
+        onClick?: (event: MouseEvent) => void;
         'aria-expanded'?: boolean;
         'data-state'?: 'open' | 'closed';
         [key: string]: any;
@@ -15,13 +16,20 @@
         children,
     }: { asChild?: boolean; children?: Snippet<[TriggerProps]> } = $props();
 
-    const { open, setOpen } = getContext<DropdownMenuContext>(DROPDOWN_MENU_CONTEXT);
+    const { open, setOpen } = getContext<DropdownMenuContext>(
+        DROPDOWN_MENU_CONTEXT,
+    );
 
     const handleClick = () => setOpen(!open());
 </script>
 
 {#if asChild}
-    {@render children?.({ onclick: handleClick, 'aria-expanded': open(), 'data-state': open() ? 'open' : 'closed' })}
+    {@render children?.({
+        onclick: handleClick,
+        onClick: handleClick,
+        'aria-expanded': open(),
+        'data-state': open() ? 'open' : 'closed',
+    })}
 {:else}
     <button type="button" onclick={handleClick} aria-expanded={open()}>
         {@render children?.({})}

@@ -11,6 +11,9 @@
     } = $props();
 </script>
 
-<div data-slot="input-otp-group" class={cn('flex items-center', className)}>
+<div
+    data-slot="input-otp-group"
+    class={cn('flex items-center gap-2', className)}
+>
     {@render children?.()}
 </div>

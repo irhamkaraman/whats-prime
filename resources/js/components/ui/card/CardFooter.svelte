@@ -11,6 +11,6 @@
     } = $props();
 </script>
 
-<div data-slot="card-footer" class={cn('flex items-center px-6 [.border-t]:pt-6', className)}>
+<div data-slot="card-footer" class={cn('flex items-center px-6', className)}>
     {@render children?.()}
 </div>

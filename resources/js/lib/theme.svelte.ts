@@ -15,15 +15,20 @@ const appearance = $state<{ value: Appearance }>({ value: 'system' });
 let themeChangeMediaQuery: MediaQueryList | null = null;
 
 const prefersDark = (): boolean => {
-    if (typeof window === 'undefined') {
+    if (
+        typeof window === 'undefined' ||
+        typeof window.matchMedia !== 'function'
+    ) {
         return false;
     }
 
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
+let systemPrefersDark = $state<boolean>(prefersDark());
+
 const isDarkMode = (value: Appearance): boolean => {
-    return value === 'dark' || (value === 'system' && prefersDark());
+    return value === 'dark' || (value === 'system' && systemPrefersDark);
 };
 
 const getResolvedAppearance = (): ResolvedAppearance => {
@@ -61,11 +66,25 @@ const getStoredAppearance = (): Appearance => {
         : 'system';
 };
 
-const handleSystemThemeChange = (): void => {
+const handleSystemThemeChange = (event?: MediaQueryListEvent): void => {
+    systemPrefersDark = event ? event.matches : prefersDark();
+    applyTheme(appearance.value);
+};
+
+const handleStorageChange = (event: StorageEvent): void => {
+    if (event.key !== 'appearance') {
+        return;
+    }
+
+    appearance.value = getStoredAppearance();
     applyTheme(appearance.value);
 };
 
 const detachThemeChangeListener = (): void => {
+    if (typeof window !== 'undefined') {
+        window.removeEventListener('storage', handleStorageChange);
+    }
+
     if (!themeChangeMediaQuery) {
         return;
     }
@@ -88,9 +107,11 @@ export function initializeTheme(): () => void {
     }
 
     appearance.value = getStoredAppearance();
+    systemPrefersDark = prefersDark();
     applyTheme(appearance.value);
 
     detachThemeChangeListener();
+    window.addEventListener('storage', handleStorageChange);
     themeChangeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     themeChangeMediaQuery.addEventListener('change', handleSystemThemeChange);
 

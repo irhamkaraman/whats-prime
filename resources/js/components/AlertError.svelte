@@ -13,11 +13,11 @@
     const uniqueErrors = $derived([...new Set(errors)]);
 </script>
 
-<Alert variant="destructive">
+<Alert variant="destructive" class="rounded-2xl border-0 shadow-none">
     <CircleAlert class="size-4" />
-    <AlertTitle>{title}</AlertTitle>
+    <AlertTitle class="font-semibold">{title}</AlertTitle>
     <AlertDescription>
-        <ul class="list-inside list-disc text-sm">
+        <ul class="mt-1 list-inside list-disc space-y-1 text-sm leading-relaxed">
             {#each uniqueErrors as error (error)}
                 <li>{error}</li>
             {/each}

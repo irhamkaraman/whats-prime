@@ -25,7 +25,9 @@
 <AppHead title="Email verification" />
 
 {#if status === 'verification-link-sent'}
-    <div class="mb-4 text-center text-sm font-medium text-green-600">
+    <div
+        class="mb-6 rounded-2xl bg-emerald-500/15 px-4 py-3 text-center text-sm font-medium text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"
+    >
         A new verification link has been sent to the email address you provided
         during registration.
     </div>
@@ -33,7 +35,12 @@
 
 <Form {...send.form()} class="space-y-6 text-center">
     {#snippet children({ processing })}
-        <Button type="submit" disabled={processing} variant="secondary">
+        <Button
+            type="submit"
+            disabled={processing}
+            variant="secondary"
+            class="h-11 w-full cursor-pointer rounded-2xl font-semibold"
+        >
             {#if processing}<Spinner />{/if}
             Resend verification email
         </Button>

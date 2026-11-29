@@ -11,6 +11,11 @@
     theme={appearance.value}
     class="toaster group"
     position="bottom-right"
-    style="--normal-bg: var(--popover); --normal-text: var(--popover-foreground); --normal-border: var(--border);"
+    style="--normal-bg: var(--popover); --normal-text: var(--popover-foreground); --normal-border: transparent;"
+    toastOptions={{
+        classes: {
+            toast: 'shadow-none border-0 rounded-2xl',
+        },
+    }}
     {...restProps}
 />

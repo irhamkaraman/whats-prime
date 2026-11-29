@@ -35,7 +35,7 @@
     resetOnSuccess={['password', 'password_confirmation']}
 >
     {#snippet children({ errors, processing })}
-        <div class="grid gap-6">
+        <div class="grid gap-5">
             <div class="grid gap-2">
                 <Label for="email">Email</Label>
                 <Input
@@ -44,10 +44,10 @@
                     name="email"
                     autocomplete="email"
                     value={email}
-                    class="mt-1 block w-full"
+                    class="h-11 rounded-2xl opacity-80"
                     readonly
                 />
-                <InputError message={errors.email} class="mt-2" />
+                <InputError message={errors.email} />
             </div>
 
             <div class="grid gap-2">
@@ -56,7 +56,6 @@
                     id="password"
                     name="password"
                     autocomplete="new-password"
-                    class="mt-1 block w-full"
                     placeholder="Password"
                     passwordrules={passwordRules}
                 />
@@ -69,7 +68,6 @@
                     id="password_confirmation"
                     name="password_confirmation"
                     autocomplete="new-password"
-                    class="mt-1 block w-full"
                     placeholder="Confirm password"
                     passwordrules={passwordRules}
                 />
@@ -78,7 +76,7 @@
 
             <Button
                 type="submit"
-                class="mt-4 w-full"
+                class="mt-2 h-11 w-full cursor-pointer rounded-2xl font-semibold"
                 disabled={processing}
                 data-test="reset-password-button"
             >

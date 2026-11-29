@@ -12,10 +12,13 @@
 
 <script lang="ts">
     import AppHead from '@/components/AppHead.svelte';
+    import PageHeroHeader from '@/components/design/PageHeroHeader.svelte';
+    import StatusPill from '@/components/design/StatusPill.svelte';
     import ApiKeyManagerCard from '@/components/whatsapp/ApiKeyManagerCard.svelte';
     import ApiUsageSnippetCard from '@/components/whatsapp/ApiUsageSnippetCard.svelte';
     import SendMessageCard from '@/components/whatsapp/SendMessageCard.svelte';
-    import type { ApiKeyItem, Device, QuotaSummary } from '@/types';
+    import { formatCount } from '@/lib/whatsappFormatters';
+    import type { ApiKeyItem, QuotaSummary, SharedGatewayInfo } from '@/types';
 
     let {
         apiKeys,
@@ -24,7 +27,7 @@
         revealedApiKey = null,
     }: {
         apiKeys: ApiKeyItem[];
-        sharedDevices?: Device[];
+        sharedDevices?: SharedGatewayInfo[];
         quotaSummary: QuotaSummary;
         revealedApiKey?: { id: string; name: string; token: string } | null;
     } = $props();
@@ -32,7 +35,20 @@
 
 <AppHead title="API Keys" />
 
-<div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
+<div class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-12 lg:py-10">
+    <PageHeroHeader
+        eyebrow="API Access"
+        title="API Keys & Integration"
+        subtitle="Generate scoped API keys, configure per-key quota limits, test live message sending, and copy /api/v1 snippets."
+    >
+        {#snippet actions()}
+            <StatusPill
+                label={`${formatCount(quotaSummary.text_remaining)} Text · ${formatCount(quotaSummary.media_remaining)} Media`}
+                variant="accent"
+            />
+        {/snippet}
+    </PageHeroHeader>
+
     <ApiKeyManagerCard
         {apiKeys}
         {quotaSummary}

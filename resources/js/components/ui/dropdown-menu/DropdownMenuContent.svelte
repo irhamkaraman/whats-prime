@@ -18,7 +18,9 @@
         children?: Snippet;
     } = $props();
 
-    const { open, setOpen } = getContext<DropdownMenuContext>(DROPDOWN_MENU_CONTEXT);
+    const { open, setOpen } = getContext<DropdownMenuContext>(
+        DROPDOWN_MENU_CONTEXT,
+    );
 
     const alignClasses: Record<string, string> = {
         start: 'left-0',
@@ -52,7 +54,7 @@
 {#if open()}
     <div
         class={cn(
-            'absolute z-50 min-w-48 rounded-md border bg-popover p-2 text-popover-foreground shadow-md',
+            'absolute z-50 min-w-48 rounded-2xl border-0 bg-popover p-2 text-popover-foreground shadow-none',
             alignClasses[align] ?? alignClasses.start,
             sideClasses[side] ?? sideClasses.bottom,
             className,

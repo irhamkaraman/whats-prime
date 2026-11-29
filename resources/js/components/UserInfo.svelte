@@ -18,11 +18,13 @@
     const showAvatar = $derived(user.avatar && user.avatar !== '');
 </script>
 
-<Avatar class="h-8 w-8 overflow-hidden rounded-lg">
+<Avatar class="h-8 w-8 overflow-hidden rounded-xl">
     {#if showAvatar}
         <AvatarImage src={user.avatar!} alt={user.name} />
     {/if}
-    <AvatarFallback class="rounded-lg text-black dark:text-white">
+    <AvatarFallback
+        class="rounded-xl bg-[#E43D12]/15 font-semibold text-[#E43D12] dark:bg-[#E43D12]/25 dark:text-[#FFA2B6]"
+    >
         {getInitials(user.name)}
     </AvatarFallback>
 </Avatar>

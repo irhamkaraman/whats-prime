@@ -1,7 +1,9 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
     import type { Snippet } from 'svelte';
-    import AppLogoIcon from '@/components/AppLogoIcon.svelte';
+    import SurfaceCard from '@/components/design/SurfaceCard.svelte';
+    import ThemeToggle from '@/components/design/ThemeToggle.svelte';
+    import WhatsPrimeLogo from '@/components/design/WhatsPrimeLogo.svelte';
     import { home } from '@/routes';
 
     let {
@@ -16,32 +18,49 @@
 </script>
 
 <div
-    class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+    class="bg-background bg-prime-glow flex min-h-svh flex-col justify-between p-6 sm:p-10"
 >
-    <div class="w-full max-w-sm">
-        <div class="flex flex-col gap-8">
-            <div class="flex flex-col items-center gap-4">
-                <Link
-                    href={home()}
-                    class="flex flex-col items-center gap-2 font-medium"
-                >
-                    <div
-                        class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
-                    >
-                        <AppLogoIcon
-                            class="size-9 fill-current text-(--foreground) dark:text-white"
-                        />
-                    </div>
-                    <span class="sr-only">{title}</span>
-                </Link>
-                <div class="space-y-2 text-center">
-                    <h1 class="text-xl font-medium">{title}</h1>
-                    <p class="text-center text-sm text-muted-foreground">
-                        {description}
-                    </p>
+    <header
+        class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4"
+    >
+        <Link
+            href={home()}
+            class="inline-flex items-center rounded-2xl p-1 transition-opacity hover:opacity-85"
+        >
+            <WhatsPrimeLogo size="md" showWordmark={true} />
+        </Link>
+
+        <ThemeToggle compact />
+    </header>
+
+    <main
+        class="mx-auto my-auto flex w-full max-w-md flex-col items-center py-10"
+    >
+        <SurfaceCard tone="raised" padding="lg" class="w-full space-y-8">
+            {#if title || description}
+                <div class="space-y-2.5 text-center">
+                    {#if title}
+                        <h1
+                            class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+                        >
+                            {title}
+                        </h1>
+                    {/if}
+                    {#if description}
+                        <p class="text-sm leading-relaxed text-muted-foreground">
+                            {description}
+                        </p>
+                    {/if}
                 </div>
-            </div>
+            {/if}
+
             {@render children?.()}
-        </div>
-    </div>
+        </SurfaceCard>
+    </main>
+
+    <footer class="mx-auto w-full max-w-5xl text-center">
+        <p class="text-xs text-muted-foreground">
+            WhatsPrime Gateway Platform
+        </p>
+    </footer>
 </div>

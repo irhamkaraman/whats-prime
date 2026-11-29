@@ -7,6 +7,7 @@
     type AsChildProps = {
         class?: string;
         onClick?: () => void;
+        onclick?: () => void;
         [key: string]: any;
     };
 
@@ -26,13 +27,17 @@
 
     const classes = () =>
         cn(
-            'flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground',
+            'flex w-full cursor-pointer select-none items-center rounded-xl px-2.5 py-2 text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring',
             className,
         );
 </script>
 
 {#if asChild}
-    {@render children?.({ class: classes(), onClick: handleClick })}
+    {@render children?.({
+        class: classes(),
+        onClick: handleClick,
+        onclick: handleClick,
+    })}
 {:else}
     <button type="button" class={classes()} onclick={handleClick}>
         {@render children?.({})}

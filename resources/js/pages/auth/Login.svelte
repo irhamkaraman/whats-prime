@@ -9,6 +9,7 @@
     import { Form } from '@inertiajs/svelte';
     import AppHead from '@/components/AppHead.svelte';
     import InputError from '@/components/InputError.svelte';
+    import PasskeyVerify from '@/components/PasskeyVerify.svelte';
     import PasswordInput from '@/components/PasswordInput.svelte';
     import TextLink from '@/components/TextLink.svelte';
     import { Button } from '@/components/ui/button';
@@ -19,7 +20,6 @@
     import { register } from '@/routes';
     import { store } from '@/routes/login';
     import { request } from '@/routes/password';
-    import PasskeyVerify from '@/components/PasskeyVerify.svelte';
 
     let {
         status = '',
@@ -33,7 +33,9 @@
 <AppHead title="Log in" />
 
 {#if status}
-    <div class="mb-4 text-center text-sm font-medium text-green-600">
+    <div
+        class="mb-6 rounded-2xl bg-emerald-500/15 px-4 py-3 text-center text-sm font-medium text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"
+    >
         {status}
     </div>
 {/if}
@@ -46,7 +48,7 @@
     class="flex flex-col gap-6"
 >
     {#snippet children({ errors, processing })}
-        <div class="grid gap-6">
+        <div class="grid gap-5">
             <div class="grid gap-2">
                 <Label for="email">Email address</Label>
                 <Input
@@ -56,12 +58,13 @@
                     required
                     autocomplete="email"
                     placeholder="email@example.com"
+                    class="h-11 rounded-2xl"
                 />
                 <InputError message={errors.email} />
             </div>
 
             <div class="grid gap-2">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <Label for="password">Password</Label>
                     {#if canResetPassword}
                         <TextLink href={request()} class="text-sm">
@@ -79,8 +82,11 @@
                 <InputError message={errors.password} />
             </div>
 
-            <div class="flex items-center justify-between">
-                <Label for="remember" class="flex items-center space-x-3">
+            <div class="flex min-h-11 items-center justify-between">
+                <Label
+                    for="remember"
+                    class="flex cursor-pointer items-center gap-3 text-sm font-medium text-foreground"
+                >
                     <Checkbox id="remember" name="remember" />
                     <span>Remember me</span>
                 </Label>
@@ -88,7 +94,7 @@
 
             <Button
                 type="submit"
-                class="mt-4 w-full"
+                class="mt-1 h-11 w-full cursor-pointer rounded-2xl font-semibold"
                 disabled={processing}
                 data-test="login-button"
             >

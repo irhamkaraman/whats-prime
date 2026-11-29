@@ -9,6 +9,7 @@
         InputOTPGroup,
         InputOTPSlot,
     } from '@/components/ui/input-otp';
+    import { Spinner } from '@/components/ui/spinner';
     import { store } from '@/routes/two-factor/login';
     import type { TwoFactorConfigContent } from '@/types';
 
@@ -40,7 +41,7 @@
         });
     });
 
-    function toggleRecoveryMode(clearErrors: () => void) {
+    function toggleRecoveryMode(clearErrors: () => void): void {
         showRecoveryInput = !showRecoveryInput;
         clearErrors();
         code = '';
@@ -53,7 +54,7 @@
     {#if !showRecoveryInput}
         <Form
             {...store.form()}
-            class="space-y-4"
+            class="space-y-5"
             resetOnError
             onError={() => (code = '')}
         >
@@ -70,7 +71,7 @@
                             disabled={processing}
                             autofocus
                         >
-                            <InputOTPGroup>
+                            <InputOTPGroup class="gap-1.5 sm:gap-2">
                                 {#each { length: 6 } as _, i (i)}
                                     <InputOTPSlot index={i} />
                                 {/each}
@@ -79,14 +80,19 @@
                     </div>
                     <InputError message={errors.code} />
                 </div>
-                <Button type="submit" class="w-full" disabled={processing}
-                    >Continue</Button
+                <Button
+                    type="submit"
+                    class="h-11 w-full cursor-pointer rounded-2xl font-semibold"
+                    disabled={processing}
                 >
+                    {#if processing}<Spinner />{/if}
+                    Continue
+                </Button>
                 <div class="text-center text-sm text-muted-foreground">
                     <span>or you can </span>
                     <button
                         type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                        class="cursor-pointer font-medium text-foreground underline decoration-[#E43D12]/45 underline-offset-4 transition-colors duration-200 hover:text-[#E43D12] hover:decoration-[#E43D12] dark:decoration-[#FFA2B6]/45 dark:hover:text-[#FFA2B6] dark:hover:decoration-[#FFA2B6]"
                         onclick={() => toggleRecoveryMode(clearErrors)}
                     >
                         {authConfigContent.buttonText}
@@ -95,24 +101,32 @@
             {/snippet}
         </Form>
     {:else}
-        <Form {...store.form()} class="space-y-4" resetOnError>
+        <Form {...store.form()} class="space-y-5" resetOnError>
             {#snippet children({ errors, processing, clearErrors })}
-                <Input
-                    name="recovery_code"
-                    type="text"
-                    placeholder="Enter recovery code"
-                    required
-                />
-                <InputError message={errors.recovery_code} />
-                <Button type="submit" class="w-full" disabled={processing}
-                    >Continue</Button
+                <div class="grid gap-2">
+                    <Input
+                        name="recovery_code"
+                        type="text"
+                        placeholder="Enter recovery code"
+                        required
+                        class="h-11 rounded-2xl font-mono"
+                    />
+                    <InputError message={errors.recovery_code} />
+                </div>
+                <Button
+                    type="submit"
+                    class="h-11 w-full cursor-pointer rounded-2xl font-semibold"
+                    disabled={processing}
                 >
+                    {#if processing}<Spinner />{/if}
+                    Continue
+                </Button>
 
                 <div class="text-center text-sm text-muted-foreground">
                     <span>or you can </span>
                     <button
                         type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                        class="cursor-pointer font-medium text-foreground underline decoration-[#E43D12]/45 underline-offset-4 transition-colors duration-200 hover:text-[#E43D12] hover:decoration-[#E43D12] dark:decoration-[#FFA2B6]/45 dark:hover:text-[#FFA2B6] dark:hover:decoration-[#FFA2B6]"
                         onclick={() => toggleRecoveryMode(clearErrors)}
                     >
                         {authConfigContent.buttonText}

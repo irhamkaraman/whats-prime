@@ -61,10 +61,10 @@
 </script>
 
 <Sidebar collapsible="icon" variant="inset">
-    <SidebarHeader>
+    <SidebarHeader class="px-3 pt-4 pb-2">
         <SidebarMenu>
             <SidebarMenuItem>
-                <SidebarMenuButton size="lg" asChild>
+                <SidebarMenuButton size="lg" class="rounded-2xl" asChild>
                     {#snippet children(props)}
                         <Link
                             {...props}

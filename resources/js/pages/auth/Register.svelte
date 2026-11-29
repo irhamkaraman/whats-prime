@@ -29,7 +29,7 @@
     class="flex flex-col gap-6"
 >
     {#snippet children({ errors, processing })}
-        <div class="grid gap-6">
+        <div class="grid gap-5">
             <div class="grid gap-2">
                 <Label for="name">Name</Label>
                 <Input
@@ -39,6 +39,7 @@
                     autocomplete="name"
                     name="name"
                     placeholder="Full name"
+                    class="h-11 rounded-2xl"
                 />
                 <InputError message={errors.name} />
             </div>
@@ -52,6 +53,7 @@
                     autocomplete="email"
                     name="email"
                     placeholder="email@example.com"
+                    class="h-11 rounded-2xl"
                 />
                 <InputError message={errors.email} />
             </div>
@@ -84,7 +86,7 @@
 
             <Button
                 type="submit"
-                class="mt-2 w-full"
+                class="mt-2 h-11 w-full cursor-pointer rounded-2xl font-semibold"
                 disabled={processing}
                 data-test="register-user-button"
             >
@@ -95,9 +97,7 @@
 
         <div class="text-center text-sm text-muted-foreground">
             Already have an account?
-            <TextLink href={login()} class="underline underline-offset-4">
-                Log in
-            </TextLink>
+            <TextLink href={login()}>Log in</TextLink>
         </div>
     {/snippet}
 </Form>

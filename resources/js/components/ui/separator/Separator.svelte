@@ -5,9 +5,9 @@
 
     const base = $derived(
         orientation === 'vertical'
-            ? 'h-full w-px bg-border'
-            : 'h-px w-full bg-border',
+            ? 'h-full w-2 bg-transparent'
+            : 'h-2 w-full bg-transparent',
     );
 </script>
 
-<div class={cn('shrink-0', base, className)} {...rest}></div>
+<div class={cn('shrink-0', base, className)} role="separator" {...rest}></div>

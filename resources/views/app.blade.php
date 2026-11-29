@@ -10,9 +10,34 @@
 
         @fonts
 
+        <script>
+            (function () {
+                var appearance = @json($appearance ?? 'system');
+                try {
+                    var stored = localStorage.getItem('appearance');
+                    if (
+                        stored === 'light' ||
+                        stored === 'dark' ||
+                        stored === 'system'
+                    ) {
+                        appearance = stored;
+                    }
+                } catch {}
+                var isDark =
+                    appearance === 'dark' ||
+                    (appearance === 'system' &&
+                        window.matchMedia('(prefers-color-scheme: dark)')
+                            .matches);
+                document.documentElement.classList.toggle('dark', isDark);
+                document.documentElement.style.colorScheme = isDark
+                    ? 'dark'
+                    : 'light';
+            })();
+        </script>
+
         @vite(['resources/css/app.css', 'resources/js/app.ts'])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ config('app.name', 'WhatsPrime') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

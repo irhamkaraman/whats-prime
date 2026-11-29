@@ -6,7 +6,6 @@
     import { untrack } from 'svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
-    import { Separator } from '@/components/ui/separator';
     import { Spinner } from '@/components/ui/spinner';
 
     type Props = {
@@ -39,22 +38,24 @@
 </script>
 
 {#if passkeyVerify.isSupported}
-    <div class="grid gap-2">
+    <div class="grid gap-3">
         <Button
             type="button"
-            variant="outline"
-            class="w-full"
+            variant="secondary"
+            class="h-11 w-full cursor-pointer rounded-2xl font-medium"
             onclick={passkeyVerify.verify}
             disabled={passkeyVerify.isLoading}
         >
             {#if passkeyVerify.isLoading}
                 <Spinner />
             {:else}
-                <KeyRound class="h-4 w-4" />
+                <KeyRound class="size-4 text-[#E43D12]" />
             {/if}
-            {passkeyVerify.isLoading
-                ? (props.loadingLabel ?? 'Authenticating...')
-                : (props.label ?? 'Sign in with a passkey')}
+            <span>
+                {passkeyVerify.isLoading
+                    ? (props.loadingLabel ?? 'Authenticating...')
+                    : (props.label ?? 'Sign in with a passkey')}
+            </span>
         </Button>
 
         {#if passkeyVerify.error}
@@ -64,14 +65,11 @@
         {/if}
     </div>
 
-    <div class="relative my-6">
-        <div class="absolute inset-0 flex items-center">
-            <Separator class="w-full" />
-        </div>
-        <div class="relative flex justify-center text-xs uppercase">
-            <span class="bg-background px-2 text-muted-foreground">
-                {props.separator ?? 'Or continue with email'}
-            </span>
-        </div>
+    <div class="my-6 flex items-center justify-center">
+        <span
+            class="rounded-full bg-[var(--surface-subtle)] px-3.5 py-1 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+        >
+            {props.separator ?? 'Or continue with email'}
+        </span>
     </div>
 {/if}

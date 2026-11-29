@@ -3,7 +3,7 @@
     import Check from '@lucide/svelte/icons/check';
     import Copy from '@lucide/svelte/icons/copy';
     import ScanLine from '@lucide/svelte/icons/scan-line';
-    import { tick } from 'svelte';
+    import { onDestroy, tick } from 'svelte';
     import AlertError from '@/components/AlertError.svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
@@ -19,7 +19,7 @@
         InputOTPSlot,
     } from '@/components/ui/input-otp';
     import { Spinner } from '@/components/ui/spinner';
-    import { themeState } from '@/lib/theme.svelte';
+    import { useClipboard } from '@/composables/useClipboard.svelte';
     import { twoFactorAuthState } from '@/lib/twoFactorAuth.svelte';
     import { confirm } from '@/routes/two-factor';
     import type { TwoFactorConfigContent } from '@/types';
@@ -34,12 +34,11 @@
         isOpen?: boolean;
     } = $props();
 
-    const { resolvedAppearance } = themeState();
+    const clipboard = useClipboard();
     const twoFactorAuth = twoFactorAuthState();
 
     let showVerificationStep = $state(false);
     let code = $state('');
-    let copied = $state(false);
     let pinInputContainerRef = $state<HTMLDivElement>();
 
     const modalConfig: TwoFactorConfigContent = $derived.by(() => {
@@ -79,13 +78,7 @@
         return `data:image/svg+xml;utf8,${encodeURIComponent(qrCodeSvg)}`;
     });
 
-    async function copyToClipboard(text: string) {
-        await navigator.clipboard.writeText(text);
-        copied = true;
-        setTimeout(() => (copied = false), 2000);
-    }
-
-    async function handleModalNextStep() {
+    async function handleModalNextStep(): Promise<void> {
         if (requiresConfirmation) {
             showVerificationStep = true;
             await tick();
@@ -98,7 +91,7 @@
         isOpen = false;
     }
 
-    function resetModalState() {
+    function resetModalState(): void {
         if (twoFactorEnabled) {
             twoFactorAuth.clearSetupData();
         }
@@ -118,35 +111,21 @@
             twoFactorAuth.fetchSetupData();
         }
     });
+
+    onDestroy(() => {
+        clipboard.destroy();
+    });
 </script>
 
 <Dialog bind:open={isOpen}>
-    <DialogContent class="sm:max-w-md">
-        <div class="flex flex-col items-center justify-center">
+    <DialogContent class="space-y-6 sm:max-w-md">
+        <div class="flex flex-col items-center justify-center text-center">
             <div
-                class="mb-3 w-auto rounded-full border border-border bg-card p-0.5 shadow-sm"
+                class="mb-4 flex size-14 items-center justify-center rounded-2xl bg-[var(--surface-subtle)] text-[#E43D12]"
             >
-                <div
-                    class="relative overflow-hidden rounded-full border border-border bg-muted p-2.5"
-                >
-                    <div class="absolute inset-0 grid grid-cols-5 opacity-50">
-                        {#each { length: 5 } as _, i (i)}
-                            <div
-                                class="border-r border-border last:border-r-0"
-                            ></div>
-                        {/each}
-                    </div>
-                    <div class="absolute inset-0 grid grid-rows-5 opacity-50">
-                        {#each { length: 5 } as _, i (i)}
-                            <div
-                                class="border-b border-border last:border-b-0"
-                            ></div>
-                        {/each}
-                    </div>
-                    <ScanLine class="relative z-20 size-6 text-foreground" />
-                </div>
+                <ScanLine class="size-7" />
             </div>
-            <div class="my-3 space-y-1 text-center">
+            <div class="space-y-2">
                 <DialogTitle>{modalConfig.title}</DialogTitle>
                 <DialogDescription>
                     {modalConfig.description}
@@ -165,61 +144,50 @@
                         class="relative mx-auto flex max-w-md items-center overflow-hidden"
                     >
                         <div
-                            class="relative mx-auto aspect-square w-64 overflow-hidden rounded-lg border border-border"
+                            class="relative mx-auto aspect-square w-60 overflow-hidden rounded-3xl bg-[#FAF9F5] p-5"
                         >
                             {#if !twoFactorAuth.state.qrCodeSvg}
                                 <div
-                                    class="absolute inset-0 z-10 flex aspect-square h-auto w-full animate-pulse items-center justify-center bg-background"
+                                    class="absolute inset-0 z-10 flex aspect-square h-auto w-full animate-pulse items-center justify-center bg-[var(--surface-subtle)]"
                                 >
                                     <Spinner class="size-6" />
                                 </div>
                             {:else}
                                 <div
-                                    class="relative z-10 overflow-hidden border p-5"
+                                    class="flex aspect-square size-full items-center justify-center [&>svg]:size-full"
                                 >
-                                    <div
-                                        class="flex aspect-square size-full items-center justify-center [&>svg]:size-full"
-                                        style={resolvedAppearance() === 'dark'
-                                            ? 'filter: invert(1) brightness(1.5)'
-                                            : undefined}
-                                    >
-                                        <img
-                                            src={qrCodeDataUrl}
-                                            alt="Two-factor authentication QR code"
-                                            class="size-full"
-                                        />
-                                    </div>
+                                    <img
+                                        src={qrCodeDataUrl}
+                                        alt="Two-factor authentication QR code"
+                                        class="size-full"
+                                    />
                                 </div>
                             {/if}
                         </div>
                     </div>
 
-                    <div class="flex w-full items-center space-x-5">
-                        <Button class="w-full" onclick={handleModalNextStep}>
-                            {modalConfig.buttonText}
-                        </Button>
-                    </div>
-
-                    <div
-                        class="relative flex w-full items-center justify-center"
+                    <Button
+                        class="h-11 w-full cursor-pointer rounded-2xl font-semibold"
+                        onclick={handleModalNextStep}
                     >
-                        <div
-                            class="absolute inset-0 top-1/2 h-px w-full bg-border"
-                        ></div>
-                        <span class="relative bg-card px-2 py-1"
-                            >or, enter the code manually</span
+                        {modalConfig.buttonText}
+                    </Button>
+
+                    <div class="flex w-full items-center justify-center">
+                        <span
+                            class="rounded-full bg-[var(--surface-subtle)] px-3.5 py-1 text-xs font-medium text-muted-foreground"
                         >
+                            or enter the code manually
+                        </span>
                     </div>
 
-                    <div
-                        class="flex w-full items-center justify-center space-x-2"
-                    >
+                    <div class="w-full">
                         <div
-                            class="flex w-full items-stretch overflow-hidden rounded-xl border border-border"
+                            class="flex w-full items-stretch overflow-hidden rounded-2xl bg-[var(--surface-subtle)]"
                         >
                             {#if !twoFactorAuth.state.manualSetupKey}
                                 <div
-                                    class="flex h-full w-full items-center justify-center bg-muted p-3"
+                                    class="flex h-11 w-full items-center justify-center p-3"
                                 >
                                     <Spinner />
                                 </div>
@@ -228,20 +196,22 @@
                                     type="text"
                                     readonly
                                     value={twoFactorAuth.state.manualSetupKey}
-                                    class="h-full w-full bg-background p-3 text-foreground"
+                                    class="h-11 w-full bg-transparent px-4 font-mono text-sm text-foreground focus-visible:outline-none"
                                 />
                                 <button
+                                    type="button"
                                     onclick={() =>
-                                        copyToClipboard(
+                                        clipboard.copy(
                                             twoFactorAuth.state
                                                 .manualSetupKey || '',
                                         )}
-                                    class="relative block h-auto border-l border-border px-3 hover:bg-muted"
+                                    aria-label="Copy setup key"
+                                    class="flex min-w-11 cursor-pointer items-center justify-center bg-[var(--surface-elevated)] px-3 text-foreground transition-colors hover:bg-[var(--surface-elevated)]/80"
                                 >
-                                    {#if copied}
-                                        <Check class="w-4 text-green-500" />
+                                    {#if clipboard.copied}
+                                        <Check class="size-4 text-[#EFB11D]" />
                                     {:else}
-                                        <Copy class="w-4" />
+                                        <Copy class="size-4" />
                                     {/if}
                                 </button>
                             {/if}
@@ -251,6 +221,7 @@
             {:else}
                 <Form
                     {...confirm.form()}
+                    class="w-full"
                     resetOnError
                     onFinish={() => (code = '')}
                     onSuccess={() => (isOpen = false)}
@@ -259,7 +230,7 @@
                         <input type="hidden" name="code" value={code} />
                         <div
                             bind:this={pinInputContainerRef}
-                            class="relative w-full space-y-3"
+                            class="relative w-full space-y-5"
                         >
                             <div
                                 class="flex w-full flex-col items-center justify-center space-y-3 py-2"
@@ -271,7 +242,7 @@
                                     disabled={processing}
                                     autofocus
                                 >
-                                    <InputOTPGroup>
+                                    <InputOTPGroup class="gap-1.5 sm:gap-2">
                                         {#each { length: 6 } as _, i (i)}
                                             <InputOTPSlot index={i} />
                                         {/each}
@@ -284,11 +255,11 @@
                                 />
                             </div>
 
-                            <div class="flex w-full items-center space-x-5">
+                            <div class="flex w-full items-center gap-3">
                                 <Button
                                     type="button"
-                                    variant="outline"
-                                    class="w-auto flex-1"
+                                    variant="secondary"
+                                    class="h-11 w-auto flex-1 cursor-pointer rounded-2xl"
                                     onclick={() =>
                                         (showVerificationStep = false)}
                                     disabled={processing}
@@ -297,7 +268,7 @@
                                 </Button>
                                 <Button
                                     type="submit"
-                                    class="w-auto flex-1"
+                                    class="h-11 w-auto flex-1 cursor-pointer rounded-2xl font-semibold"
                                     disabled={processing || code.length < 6}
                                 >
                                     Confirm

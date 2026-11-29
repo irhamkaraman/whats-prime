@@ -2,17 +2,12 @@
     import FileImage from '@lucide/svelte/icons/file-image';
     import KeyRound from '@lucide/svelte/icons/key-round';
     import MessageSquareText from '@lucide/svelte/icons/message-square-text';
-    import Server from '@lucide/svelte/icons/server';
-    import { Badge } from '@/components/ui/badge';
-    import {
-        Card,
-        CardContent,
-        CardDescription,
-        CardHeader,
-        CardTitle,
-    } from '@/components/ui/card';
-    import { quotaPercentage } from '@/lib/whatsappFormatters';
-    import type { Device, QuotaSummary } from '@/types';
+    import Radio from '@lucide/svelte/icons/radio';
+    import StatMetricCard from '@/components/design/StatMetricCard.svelte';
+    import StatusPill from '@/components/design/StatusPill.svelte';
+    import SurfaceCard from '@/components/design/SurfaceCard.svelte';
+    import { formatCount, quotaPercentage } from '@/lib/whatsappFormatters';
+    import type { QuotaSummary, SharedGatewayInfo } from '@/types';
 
     let {
         quotaSummary,
@@ -24,7 +19,7 @@
         quotaSummary: QuotaSummary;
         activeApiKeysCount: number;
         totalApiKeysCount: number;
-        sharedDevices?: Device[];
+        sharedDevices?: SharedGatewayInfo[];
         wahaReachable?: boolean;
     } = $props();
 
@@ -34,90 +29,87 @@
     const mediaPercent = $derived(
         quotaPercentage(quotaSummary.media_remaining, quotaSummary.media_total),
     );
-    const primaryGateway = $derived(sharedDevices[0] ?? null);
+    const isGatewayWorking = $derived(
+        sharedDevices.some((device) => device.status === 'working'),
+    );
+
+    const gatewayLabel = $derived(
+        isGatewayWorking
+            ? 'Gateway Active'
+            : wahaReachable
+              ? 'Waiting Admin'
+              : 'Offline',
+    );
+
+    const gatewayVariant = $derived<'success' | 'warning' | 'danger'>(
+        isGatewayWorking ? 'success' : wahaReachable ? 'warning' : 'danger',
+    );
+
+    const gatewayDescription = $derived(
+        isGatewayWorking
+            ? 'Shared messaging service is online and ready'
+            : wahaReachable
+              ? 'Awaiting administrator service activation'
+              : 'Messaging service temporarily unreachable',
+    );
 </script>
 
-<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-    <Card>
-        <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle class="text-sm font-medium">Text Quota</CardTitle>
-            <MessageSquareText class="size-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-            <div class="text-2xl font-bold">
-                {quotaSummary.text_remaining.toLocaleString('id-ID')}
-                <span class="text-sm font-normal text-muted-foreground">
-                    / {quotaSummary.text_total.toLocaleString('id-ID')}
-                </span>
+<div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    <StatMetricCard
+        label="Text Quota"
+        value={formatCount(quotaSummary.text_remaining)}
+        sublabel={`${formatCount(quotaSummary.text_used)} used of ${formatCount(quotaSummary.text_total)} total`}
+        progress={textPercent}
+        accent="vermilion"
+        icon={MessageSquareText}
+        class="min-w-0"
+    />
+
+    <StatMetricCard
+        label="Media & Document Quota"
+        value={formatCount(quotaSummary.media_remaining)}
+        sublabel={`${formatCount(quotaSummary.media_used)} used of ${formatCount(quotaSummary.media_total)} total`}
+        progress={mediaPercent}
+        accent="rose"
+        icon={FileImage}
+        class="min-w-0"
+    />
+
+    <StatMetricCard
+        label="API Keys"
+        value={formatCount(activeApiKeysCount)}
+        sublabel={`${formatCount(totalApiKeysCount)} total keys with per-key quota limits`}
+        accent="gold"
+        icon={KeyRound}
+        class="min-w-0"
+    />
+
+    <SurfaceCard tone="raised" padding="md" class="flex min-w-0 flex-col gap-5">
+        <div class="flex items-start justify-between gap-4">
+            <span class="text-sm font-medium text-muted-foreground">
+                WhatsApp Gateway
+            </span>
+            <span
+                class="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFA2B6]/24 text-[#B83254] dark:bg-[#FFA2B6]/16 dark:text-[#FFA2B6]"
+            >
+                <Radio class="size-5" />
+            </span>
+        </div>
+
+        <div class="space-y-3">
+            <div class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                {gatewayLabel}
             </div>
-            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
-                <div
-                    class="h-full bg-primary transition-all"
-                    style={`width: ${textPercent}%`}
-                ></div>
+            <div>
+                <StatusPill
+                    label={gatewayLabel}
+                    variant={gatewayVariant}
+                    pulse={isGatewayWorking}
+                />
             </div>
-            <p class="mt-2 text-xs text-muted-foreground">
-                Used: {quotaSummary.text_used.toLocaleString('id-ID')} messages
+            <p class="text-sm leading-relaxed text-muted-foreground">
+                {gatewayDescription}
             </p>
-        </CardContent>
-    </Card>
-
-    <Card>
-        <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle class="text-sm font-medium">Media & Document Quota</CardTitle>
-            <FileImage class="size-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-            <div class="text-2xl font-bold">
-                {quotaSummary.media_remaining.toLocaleString('id-ID')}
-                <span class="text-sm font-normal text-muted-foreground">
-                    / {quotaSummary.media_total.toLocaleString('id-ID')}
-                </span>
-            </div>
-            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
-                <div
-                    class="h-full bg-primary transition-all"
-                    style={`width: ${mediaPercent}%`}
-                ></div>
-            </div>
-            <p class="mt-2 text-xs text-muted-foreground">
-                Used: {quotaSummary.media_used.toLocaleString('id-ID')} media items
-            </p>
-        </CardContent>
-    </Card>
-
-    <Card>
-        <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle class="text-sm font-medium">API Keys</CardTitle>
-            <KeyRound class="size-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-            <div class="text-2xl font-bold">
-                {activeApiKeysCount}
-                <span class="text-sm font-normal text-muted-foreground">
-                    / {totalApiKeysCount} total
-                </span>
-            </div>
-            <CardDescription class="mt-2 text-xs">
-                Active keys with per-key quota limits
-            </CardDescription>
-        </CardContent>
-    </Card>
-
-    <Card>
-        <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle class="text-sm font-medium">WhatsApp Gateway</CardTitle>
-            <Server class="size-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-            <div class="flex items-center gap-2 pt-1">
-                <Badge variant={primaryGateway ? 'default' : 'secondary'}>
-                    {primaryGateway ? 'Gateway Active' : wahaReachable ? 'Waiting Admin' : 'Offline'}
-                </Badge>
-            </div>
-            <CardDescription class="mt-3 text-xs">
-                {primaryGateway ? 'Ready to send messages' : 'Managed by Administrator'}
-            </CardDescription>
-        </CardContent>
-    </Card>
+        </div>
+    </SurfaceCard>
 </div>

@@ -1,6 +1,9 @@
 <script lang="ts">
-    import { Badge } from '@/components/ui/badge';
-    import { formatShortDate } from '@/lib/whatsappFormatters';
+    import DataTableOrCards, {
+        type DataColumn,
+    } from '@/components/design/DataTableOrCards.svelte';
+    import StatusPill from '@/components/design/StatusPill.svelte';
+    import { formatCount, formatShortDate } from '@/lib/whatsappFormatters';
     import type { MessageLogItem } from '@/types';
 
     let {
@@ -8,53 +11,121 @@
     }: {
         messages: MessageLogItem[];
     } = $props();
+
+    const columns: DataColumn[] = [
+        { key: 'time', label: 'Time' },
+        { key: 'direction', label: 'Direction' },
+        { key: 'type', label: 'Type' },
+        { key: 'chat_id', label: 'Chat ID' },
+        { key: 'content', label: 'Content' },
+        { key: 'status', label: 'Status' },
+        { key: 'quota', label: 'Quota', align: 'right' },
+    ];
+
+    function messageStatusVariant(
+        status: MessageLogItem['status'],
+    ): 'success' | 'warning' | 'danger' | 'neutral' {
+        switch (status) {
+            case 'sent':
+            case 'delivered':
+            case 'received':
+                return 'success';
+            case 'queued':
+                return 'warning';
+            case 'failed':
+                return 'danger';
+            default:
+                return 'neutral';
+        }
+    }
+
+    function messagePreview(msg: MessageLogItem): string {
+        return msg.body ?? msg.media_filename ?? msg.media_url ?? '-';
+    }
 </script>
 
-{#if messages.length === 0}
-    <div class="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-        No messages logged yet.
-    </div>
-{:else}
-    <div class="overflow-x-auto rounded-lg border">
-        <table class="w-full text-left text-sm">
-            <thead class="border-b bg-muted/50 text-xs uppercase text-muted-foreground">
-                <tr>
-                    <th class="px-4 py-3">Time</th>
-                    <th class="px-4 py-3">Direction</th>
-                    <th class="px-4 py-3">Type</th>
-                    <th class="px-4 py-3">Chat ID</th>
-                    <th class="px-4 py-3">Content</th>
-                    <th class="px-4 py-3">Status</th>
-                    <th class="px-4 py-3 text-right">Quota</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y">
-                {#each messages as msg (msg.id)}
-                    <tr>
-                        <td class="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
-                            {formatShortDate(msg.created_at)}
-                        </td>
-                        <td class="px-4 py-3">
-                            <Badge variant={msg.direction === 'outbound' ? 'secondary' : 'outline'}>
-                                {msg.direction}
-                            </Badge>
-                        </td>
-                        <td class="px-4 py-3 uppercase text-xs">{msg.message_type}</td>
-                        <td class="px-4 py-3 font-mono text-xs">{msg.chat_id}</td>
-                        <td class="max-w-xs truncate px-4 py-3">
-                            {msg.body ?? msg.media_filename ?? msg.media_url ?? '-'}
-                        </td>
-                        <td class="px-4 py-3">
-                            <Badge variant={msg.status === 'failed' ? 'destructive' : 'default'}>
-                                {msg.status}
-                            </Badge>
-                        </td>
-                        <td class="px-4 py-3 text-right font-mono text-xs">
-                            {msg.quota_charged}
-                        </td>
-                    </tr>
-                {/each}
-            </tbody>
-        </table>
-    </div>
-{/if}
+<DataTableOrCards
+    items={messages}
+    {columns}
+    keyField={(item) => item.id}
+    emptyTitle="No messages logged yet"
+    emptyMessage="Messages sent through Quick Send or /api/v1 will appear here with real-time delivery status."
+>
+    {#snippet row(msg)}
+        <td class="px-4 py-3.5 text-xs whitespace-nowrap text-muted-foreground first:rounded-l-2xl">
+            {formatShortDate(msg.created_at)}
+        </td>
+        <td class="px-4 py-3.5">
+            <StatusPill
+                label={msg.direction === 'outbound' ? 'Outbound' : 'Inbound'}
+                variant={msg.direction === 'outbound' ? 'accent' : 'neutral'}
+            />
+        </td>
+        <td class="px-4 py-3.5 text-xs font-medium uppercase text-foreground">
+            {msg.message_type}
+        </td>
+        <td class="px-4 py-3.5 font-mono text-xs text-foreground">
+            {msg.chat_id}
+        </td>
+        <td class="max-w-xs px-4 py-3.5">
+            <div class="truncate text-sm text-foreground">
+                {messagePreview(msg)}
+            </div>
+            {#if msg.api_key_name}
+                <div class="mt-0.5 truncate text-xs text-muted-foreground">
+                    Key: {msg.api_key_name}
+                </div>
+            {/if}
+        </td>
+        <td class="px-4 py-3.5">
+            <StatusPill
+                label={msg.status}
+                variant={messageStatusVariant(msg.status)}
+            />
+        </td>
+        <td class="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-foreground last:rounded-r-2xl">
+            {formatCount(msg.quota_charged)}
+        </td>
+    {/snippet}
+
+    {#snippet card(msg)}
+        <div class="flex min-w-0 flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <StatusPill
+                        label={msg.direction === 'outbound' ? 'Outbound' : 'Inbound'}
+                        variant={msg.direction === 'outbound' ? 'accent' : 'neutral'}
+                    />
+                    <span class="rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium uppercase text-foreground">
+                        {msg.message_type}
+                    </span>
+                </div>
+                <StatusPill
+                    label={msg.status}
+                    variant={messageStatusVariant(msg.status)}
+                />
+            </div>
+
+            <div class="min-w-0 space-y-1">
+                <div class="font-mono text-xs break-all text-muted-foreground">
+                    {msg.chat_id}
+                </div>
+                <p class="text-sm leading-relaxed wrap-anywhere break-all text-foreground">
+                    {messagePreview(msg)}
+                </p>
+                {#if msg.api_key_name}
+                    <p class="truncate text-xs text-muted-foreground">
+                        API Key: {msg.api_key_name}
+                    </p>
+                {/if}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-muted-foreground">
+                <span>{formatShortDate(msg.created_at)}</span>
+                <span class="font-mono tabular-nums text-foreground">
+                    Quota: {formatCount(msg.quota_charged)}
+                </span>
+            </div>
+        </div>
+    {/snippet}
+</DataTableOrCards>

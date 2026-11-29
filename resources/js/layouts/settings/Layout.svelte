@@ -1,9 +1,8 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
     import type { Snippet } from 'svelte';
-    import Heading from '@/components/Heading.svelte';
+    import PageHeroHeader from '@/components/design/PageHeroHeader.svelte';
     import { Button } from '@/components/ui/button';
-    import { Separator } from '@/components/ui/separator';
     import { currentUrlState } from '@/lib/currentUrl.svelte';
     import { toUrl } from '@/lib/utils';
     import { edit as editAppearance } from '@/routes/appearance';
@@ -35,27 +34,29 @@
     const url = currentUrlState();
 </script>
 
-<div class="px-4 py-6">
-    <Heading
+<div class="mx-auto w-full max-w-6xl space-y-10 px-5 py-8 md:px-8 md:py-10">
+    <PageHeroHeader
+        eyebrow="Account"
         title="Settings"
-        description="Manage your profile and account settings"
+        subtitle="Manage your profile details, security credentials, and visual theme."
     />
 
-    <div class="flex flex-col lg:flex-row lg:space-x-12">
-        <aside class="w-full max-w-xl lg:w-48">
+    <div class="flex flex-col gap-10 lg:flex-row lg:gap-12">
+        <aside class="w-full max-w-xl lg:w-52">
             <nav
-                class="flex flex-col space-y-1 space-x-0"
+                class="flex flex-row flex-wrap gap-2 lg:flex-col"
                 aria-label="Settings"
             >
                 {#each sidebarNavItems as item (toUrl(item.href))}
+                    {@const active = url.isCurrentUrl(
+                        item.href,
+                        url.currentUrl,
+                    )}
                     <Button
                         variant="ghost"
-                        class="w-full justify-start {url.isCurrentUrl(
-                            item.href,
-                            url.currentUrl,
-                        )
-                            ? 'bg-muted'
-                            : ''}"
+                        class="justify-start rounded-2xl px-4 py-2.5 lg:w-full {active
+                            ? 'bg-[var(--surface-raised)] font-semibold text-foreground'
+                            : 'text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground'}"
                         asChild
                     >
                         {#snippet children(props)}
@@ -68,10 +69,8 @@
             </nav>
         </aside>
 
-        <Separator class="my-6 lg:hidden" />
-
         <div class="flex-1 md:max-w-2xl">
-            <section class="max-w-xl space-y-12">
+            <section class="max-w-xl space-y-10">
                 {@render children?.()}
             </section>
         </div>

@@ -55,3 +55,23 @@ export function formatShortDate(iso: string | null | undefined): string {
         timeStyle: 'short',
     }).format(date);
 }
+
+export function statusPillVariant(
+    status: DeviceStatus,
+): 'success' | 'warning' | 'danger' | 'neutral' {
+    switch (status) {
+        case 'working':
+            return 'success';
+        case 'scan_qr_code':
+        case 'starting':
+            return 'warning';
+        case 'failed':
+            return 'danger';
+        default:
+            return 'neutral';
+    }
+}
+
+export function formatCount(value: number): string {
+    return new Intl.NumberFormat('en-US').format(value);
+}

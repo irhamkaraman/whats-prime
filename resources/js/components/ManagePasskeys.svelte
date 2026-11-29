@@ -2,6 +2,7 @@
     import { router } from '@inertiajs/svelte';
     import KeyRound from '@lucide/svelte/icons/key-round';
     import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
+    import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import Heading from '@/components/Heading.svelte';
     import PasskeyItem from '@/components/PasskeyItem.svelte';
     import PasskeyRegister from '@/components/PasskeyRegister.svelte';
@@ -14,46 +15,46 @@
 
     let { canManagePasskeys = false, passkeys = [] }: Props = $props();
 
-    const handleDelete = (id: number, onError: () => void) => {
+    const handleDelete = (id: number, onError: () => void): void => {
         router.delete(destroy.url(id), {
             preserveScroll: true,
             onError,
         });
     };
 
-    const handleRegisterSuccess = () => {
+    const handleRegisterSuccess = (): void => {
         router.reload();
     };
 </script>
 
 {#if canManagePasskeys}
-    <div class="space-y-6">
+    <SurfaceCard tone="raised" padding="md" class="space-y-6">
         <Heading
             variant="small"
             title="Passkeys"
             description="Manage your passkeys for passwordless sign-in"
         />
 
-        <div class="overflow-hidden rounded-lg border border-border">
-            {#if passkeys.length > 0}
+        {#if passkeys.length > 0}
+            <div class="flex flex-col gap-3">
                 {#each passkeys as passkey (passkey.id)}
                     <PasskeyItem {passkey} onDelete={handleDelete} />
                 {/each}
-            {:else}
-                <div class="p-8 text-center">
-                    <div
-                        class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted"
-                    >
-                        <KeyRound class="h-7 w-7 text-muted-foreground" />
-                    </div>
-                    <p class="font-medium">No passkeys yet</p>
-                    <p class="mt-1 text-sm text-muted-foreground">
-                        Add a passkey to sign in without a password
-                    </p>
+            </div>
+        {:else}
+            <div class="rounded-2xl bg-[var(--surface-subtle)] p-8 text-center">
+                <div
+                    class="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-[var(--surface-raised)] text-[#E43D12]"
+                >
+                    <KeyRound class="size-7" />
                 </div>
-            {/if}
-        </div>
+                <p class="font-semibold text-foreground">No passkeys yet</p>
+                <p class="mt-1.5 text-sm text-muted-foreground">
+                    Add a passkey to sign in without a password.
+                </p>
+            </div>
+        {/if}
 
         <PasskeyRegister onSuccess={handleRegisterSuccess} />
-    </div>
+    </SurfaceCard>
 {/if}

@@ -8,7 +8,8 @@
         class: className = '',
         id,
         name,
-        value,
+        value = '1',
+        onCheckedChange,
         ...rest
     }: {
         checked?: boolean;
@@ -17,6 +18,7 @@
         id?: string;
         name?: string;
         value?: string;
+        onCheckedChange?: (checked: boolean) => void;
         [key: string]: unknown;
     } = $props();
 </script>
@@ -30,18 +32,26 @@
     {disabled}
     {id}
     class={cn(
-        'peer border-input data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:border-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 rounded-lg border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+        'peer border-0 bg-[var(--surface-elevated)] data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:ring-2 aria-invalid:ring-destructive/40 size-4.5 shrink-0 rounded-md shadow-none transition-colors disabled:cursor-not-allowed disabled:opacity-50',
         className,
     )}
-    onclick={() => { if (!disabled) checked = !checked; }}
+    onclick={() => {
+        if (!disabled) {
+            checked = !checked;
+            onCheckedChange?.(checked);
+        }
+    }}
     {...rest}
 >
     {#if checked}
-        <div data-slot="checkbox-indicator" class="grid place-content-center text-current transition-none">
+        <div
+            data-slot="checkbox-indicator"
+            class="grid place-content-center text-current transition-none"
+        >
             <Check class="size-3.5" />
         </div>
     {/if}
 </button>
-{#if name}
+{#if name && checked && !disabled}
     <input type="hidden" {name} {value} />
 {/if}
