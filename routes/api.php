@@ -6,7 +6,7 @@ use App\Http\Controllers\Webhooks\WahaWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')
-    ->middleware(['device.token', 'throttle:client-api'])
+    ->middleware(['throttle:api-ip', 'device.token', 'throttle:client-api'])
     ->name('api.v1.')
     ->group(function () {
         Route::get('device', DeviceStatusApiController::class)->name('device.status');

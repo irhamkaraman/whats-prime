@@ -24,7 +24,6 @@
     } from '@/components/design/DataTableOrCards.svelte';
     import PageHeroHeader from '@/components/design/PageHeroHeader.svelte';
     import StatMetricCard from '@/components/design/StatMetricCard.svelte';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import TonalSelect, {
         type SelectOption,
@@ -105,23 +104,23 @@
         { key: 'description', label: 'Description' },
     ];
 
-    function deltaPillClasses(tx: QuotaTransactionItem): string {
+    function deltaTextClass(tx: QuotaTransactionItem): string {
         if (tx.amount < 0) {
-            return 'bg-[#D6536D]/16 text-[#A32944] dark:bg-[#D6536D]/22 dark:text-[#FFA2B6]';
+            return 'text-[#A32944] dark:text-[#FFA2B6]';
         }
 
         if (
             tx.transaction_type === 'initial_grant' ||
             tx.transaction_type === 'refund'
         ) {
-            return 'bg-[#EFB11D]/22 text-[#8C6203] dark:bg-[#EFB11D]/20 dark:text-[#EFB11D]';
+            return 'text-[#8C6203] dark:text-[#EFB11D]';
         }
 
         if (tx.amount > 0) {
-            return 'bg-[#E43D12]/14 text-[#B92E0B] dark:bg-[#E43D12]/22 dark:text-[#FFA2B6]';
+            return 'text-[#B92E0B] dark:text-[#FFA2B6]';
         }
 
-        return 'bg-[var(--surface-subtle)] text-muted-foreground';
+        return 'text-muted-foreground';
     }
 
     function formatTransactionType(value: QuotaTransactionItem['transaction_type']): string {
@@ -256,20 +255,21 @@
                                 >
                                     <td class="rounded-l-2xl px-4 py-4 align-middle">
                                         <div class="space-y-1">
-                                            <div class="flex items-center gap-2">
+                                            <div class="flex items-baseline gap-2.5">
                                                 <span
                                                     class="font-semibold text-foreground"
                                                 >
                                                     {item.name}
                                                 </span>
-                                                <StatusPill
-                                                    label={item.role === 'admin'
+                                                <span
+                                                    class={item.role === 'admin'
+                                                        ? 'text-xs font-semibold text-[#E43D12]'
+                                                        : 'text-xs font-medium text-muted-foreground'}
+                                                >
+                                                    {item.role === 'admin'
                                                         ? 'Admin'
                                                         : 'Client'}
-                                                    variant={item.role === 'admin'
-                                                        ? 'accent'
-                                                        : 'neutral'}
-                                                />
+                                                </span>
                                             </div>
                                             <div
                                                 class="text-xs text-muted-foreground"
@@ -419,14 +419,15 @@
                                         {item.email}
                                     </div>
                                 </div>
-                                <StatusPill
-                                    label={item.role === 'admin'
+                                <span
+                                    class={item.role === 'admin'
+                                        ? 'text-xs font-semibold text-[#E43D12]'
+                                        : 'text-xs font-medium text-muted-foreground'}
+                                >
+                                    {item.role === 'admin'
                                         ? 'Admin'
                                         : 'Client'}
-                                    variant={item.role === 'admin'
-                                        ? 'accent'
-                                        : 'neutral'}
-                                />
+                                </span>
                             </div>
 
                             <div class="grid gap-3 sm:grid-cols-2">
@@ -588,19 +589,15 @@
                 <td class="px-4 py-3.5 text-xs font-medium text-foreground">
                     {tx.user_email ?? '-'}
                 </td>
-                <td class="px-4 py-3.5">
-                    <span
-                        class="inline-flex rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-foreground uppercase"
-                    >
-                        {tx.quota_type}
-                    </span>
+                <td class="px-4 py-3.5 text-xs font-medium text-foreground uppercase">
+                    {tx.quota_type}
                 </td>
                 <td class="px-4 py-3.5 text-xs text-muted-foreground">
                     {formatTransactionType(tx.transaction_type)}
                 </td>
                 <td class="px-4 py-3.5 text-right">
                     <span
-                        class={`inline-flex rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums ${deltaPillClasses(tx)}`}
+                        class={`font-mono text-xs font-semibold tabular-nums ${deltaTextClass(tx)}`}
                     >
                         {tx.amount >= 0
                             ? `+${formatCount(tx.amount)}`
@@ -633,7 +630,7 @@
                             </div>
                         </div>
                         <span
-                            class={`inline-flex shrink-0 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums ${deltaPillClasses(tx)}`}
+                            class={`shrink-0 font-mono text-xs font-semibold tabular-nums ${deltaTextClass(tx)}`}
                         >
                             {tx.amount >= 0
                                 ? `+${formatCount(tx.amount)}`
@@ -641,9 +638,9 @@
                         </span>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div class="flex flex-wrap items-center gap-2.5 text-xs">
                         <span
-                            class="inline-flex rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 font-medium text-foreground uppercase"
+                            class="font-medium text-foreground uppercase"
                         >
                             {tx.quota_type}
                         </span>

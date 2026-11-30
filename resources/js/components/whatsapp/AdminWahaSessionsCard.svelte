@@ -14,15 +14,11 @@
         start,
         stop,
     } from '@/actions/App/Http/Controllers/Admin/WahaSessionController';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
-    import {
-        deviceStatusLabel,
-        statusPillVariant,
-    } from '@/lib/whatsappFormatters';
+    import { deviceStatusLabel } from '@/lib/whatsappFormatters';
     import type { WahaLiveSession } from '@/types';
 
     let {
@@ -65,11 +61,13 @@
                     >
                         Live WAHA Sessions &amp; Shared Gateway
                     </h2>
-                    <StatusPill
-                        label={wahaReachable ? 'Connected' : 'Unreachable'}
-                        variant={wahaReachable ? 'success' : 'danger'}
-                        pulse={wahaReachable}
-                    />
+                    <span
+                        class={wahaReachable
+                            ? 'text-xs font-semibold text-emerald-700 dark:text-emerald-300'
+                            : 'text-xs font-semibold text-[#B83254] dark:text-[#FFA2B6]'}
+                    >
+                        {wahaReachable ? 'Connected' : 'Unreachable'}
+                    </span>
                 </div>
 
                 <p class="max-w-3xl text-sm leading-relaxed text-muted-foreground">
@@ -128,27 +126,27 @@
                             class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between"
                         >
                             <div class="min-w-0 space-y-3">
-                                <div class="flex flex-wrap items-center gap-2.5">
+                                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                                     <span
                                         class="rounded-xl bg-[var(--surface-raised)] px-3 py-1 font-mono text-xs font-semibold break-all text-foreground"
                                     >
                                         {session.session_name}
                                     </span>
 
-                                    <StatusPill
-                                        label={deviceStatusLabel(session.status)}
-                                        variant={statusPillVariant(
-                                            session.status,
-                                        )}
-                                        pulse={session.status === 'working' ||
-                                            session.status === 'starting'}
-                                    />
+                                    <span
+                                        class={session.status === 'working'
+                                            ? 'text-xs font-semibold text-emerald-700 dark:text-emerald-300'
+                                            : session.status === 'failed'
+                                              ? 'text-xs font-semibold text-[#B83254] dark:text-[#FFA2B6]'
+                                              : 'text-xs font-medium text-muted-foreground'}
+                                    >
+                                        {deviceStatusLabel(session.status)}
+                                    </span>
 
                                     {#if session.is_shared}
-                                        <StatusPill
-                                            label="Active Shared Gateway"
-                                            variant="accent"
-                                        />
+                                        <span class="text-xs font-semibold text-[#E43D12]">
+                                            Active Shared Gateway
+                                        </span>
                                     {/if}
                                 </div>
 

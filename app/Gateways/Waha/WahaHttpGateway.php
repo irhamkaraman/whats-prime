@@ -12,6 +12,7 @@ use App\Exceptions\WahaGatewayException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class WahaHttpGateway implements WahaGatewayInterface
@@ -251,9 +252,14 @@ class WahaHttpGateway implements WahaGatewayInterface
         try {
             $response = $this->client()->post($endpoint, $payload);
         } catch (Throwable $exception) {
+            Log::warning('WAHA dispatch connection failed', [
+                'endpoint' => $endpoint,
+                'error' => $exception->getMessage(),
+            ]);
+
             return new WahaSendResultData(
                 success: false,
-                errorMessage: 'WAHA server connection failed: '.$exception->getMessage(),
+                errorMessage: 'WhatsApp gateway is temporarily unreachable.',
             );
         }
 
@@ -327,7 +333,11 @@ class WahaHttpGateway implements WahaGatewayInterface
         $json = $response->json();
 
         if (is_array($json) && isset($json['message']) && is_string($json['message'])) {
-            return $json['message'];
+            $clean = trim(strip_tags($json['message']));
+
+            if ($clean !== '' && ! str_contains($clean, '://') && ! preg_match('/\b\d{1,3}(?:\.\d{1,3}){3}\b/', $clean)) {
+                return mb_substr($clean, 0, 200);
+            }
         }
 
         return $fallback;

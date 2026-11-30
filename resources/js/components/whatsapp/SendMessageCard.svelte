@@ -7,7 +7,6 @@
         sendMedia,
         sendText,
     } from '@/actions/App/Http/Controllers/MessageController';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import TonalSelect, {
         type SelectOption,
@@ -59,21 +58,13 @@
 </script>
 
 <SurfaceCard tone="raised" padding="lg" class="min-w-0 space-y-6">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div class="space-y-1.5">
-            <h2 class="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                Quick Send Message
-            </h2>
-            <p class="text-sm leading-relaxed text-muted-foreground">
-                Send a test message directly from your workspace (consumes 1 text or 1 media quota).
-            </p>
-        </div>
-
-        <StatusPill
-            label={gatewayReady ? 'Gateway Active' : 'Gateway Unavailable'}
-            variant={gatewayReady ? 'success' : 'warning'}
-            pulse={gatewayReady}
-        />
+    <div class="space-y-1.5">
+        <h2 class="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            Quick Send Message
+        </h2>
+        <p class="text-sm leading-relaxed text-muted-foreground">
+            Send a test message directly from your workspace (consumes 1 text or 1 media quota).
+        </p>
     </div>
 
     <div

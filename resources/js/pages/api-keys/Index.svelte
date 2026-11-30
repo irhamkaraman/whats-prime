@@ -13,11 +13,9 @@
 <script lang="ts">
     import AppHead from '@/components/AppHead.svelte';
     import PageHeroHeader from '@/components/design/PageHeroHeader.svelte';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import ApiKeyManagerCard from '@/components/whatsapp/ApiKeyManagerCard.svelte';
     import ApiUsageSnippetCard from '@/components/whatsapp/ApiUsageSnippetCard.svelte';
     import SendMessageCard from '@/components/whatsapp/SendMessageCard.svelte';
-    import { formatCount } from '@/lib/whatsappFormatters';
     import type { ApiKeyItem, QuotaSummary, SharedGatewayInfo } from '@/types';
 
     let {
@@ -40,14 +38,7 @@
         eyebrow="API Access"
         title="API Keys & Integration"
         subtitle="Generate scoped API keys, configure per-key quota limits, test live message sending, and copy /api/v1 snippets."
-    >
-        {#snippet actions()}
-            <StatusPill
-                label={`${formatCount(quotaSummary.text_remaining)} Text · ${formatCount(quotaSummary.media_remaining)} Media`}
-                variant="accent"
-            />
-        {/snippet}
-    </PageHeroHeader>
+    />
 
     <ApiKeyManagerCard
         {apiKeys}

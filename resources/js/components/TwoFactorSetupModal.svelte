@@ -175,7 +175,7 @@
 
                     <div class="flex w-full items-center justify-center">
                         <span
-                            class="rounded-full bg-[var(--surface-subtle)] px-3.5 py-1 text-xs font-medium text-muted-foreground"
+                            class="text-xs font-medium text-muted-foreground"
                         >
                             or enter the code manually
                         </span>

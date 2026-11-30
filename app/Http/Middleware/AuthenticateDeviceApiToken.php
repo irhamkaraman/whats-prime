@@ -25,11 +25,11 @@ class AuthenticateDeviceApiToken
 
     public function handle(Request $request, Closure $next): Response
     {
-        $token = (string) ($request->header('X-Api-Key') ?? $request->bearerToken() ?? '');
+        $token = trim((string) ($request->header('X-Api-Key') ?? $request->bearerToken() ?? ''));
 
         if ($token === '') {
             return response()->json([
-                'message' => 'Invalid or missing API key.',
+                'message' => 'Unauthorized. Provide a valid active API key.',
             ], Response::HTTP_UNAUTHORIZED);
         }
 
@@ -69,7 +69,7 @@ class AuthenticateDeviceApiToken
 
         if ($user === null) {
             return response()->json([
-                'message' => 'Invalid or inactive API key.',
+                'message' => 'Unauthorized. Provide a valid active API key.',
             ], Response::HTTP_UNAUTHORIZED);
         }
 

@@ -35,9 +35,41 @@
             })();
         </script>
 
+        @php
+            $seoData = $seo ?? app(\App\Services\SeoMetadataService::class)->forRequest(request());
+        @endphp
+
+        <meta id="seo-description" name="description" content="{{ $seoData['description'] }}">
+        <meta id="seo-keywords" name="keywords" content="{{ $seoData['keywords'] }}">
+        <meta id="seo-robots" name="robots" content="{{ $seoData['robots'] }}">
+        <link id="seo-canonical" rel="canonical" href="{{ $seoData['canonical'] }}">
+        <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ $seoData['sitemapUrl'] }}">
+        <link rel="alternate" type="text/plain" title="WhatsPrime LLMs Guide" href="{{ $seoData['llmsUrl'] }}">
+
+        <meta id="seo-og-type" property="og:type" content="{{ $seoData['ogType'] }}">
+        <meta id="seo-og-site-name" property="og:site_name" content="{{ $seoData['siteName'] }}">
+        <meta id="seo-og-locale" property="og:locale" content="{{ $seoData['locale'] }}">
+        <meta id="seo-og-title" property="og:title" content="{{ $seoData['title'] }}">
+        <meta id="seo-og-description" property="og:description" content="{{ $seoData['description'] }}">
+        <meta id="seo-og-url" property="og:url" content="{{ $seoData['canonical'] }}">
+        <meta id="seo-og-image" property="og:image" content="{{ $seoData['ogImage'] }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+
+        <meta id="seo-twitter-card" name="twitter:card" content="summary_large_image">
+        <meta id="seo-twitter-title" name="twitter:title" content="{{ $seoData['title'] }}">
+        <meta id="seo-twitter-description" name="twitter:description" content="{{ $seoData['description'] }}">
+        <meta id="seo-twitter-image" name="twitter:image" content="{{ $seoData['ogImage'] }}">
+
+        @if (! empty($seoData['jsonLd']))
+            <script id="seo-jsonld" type="application/ld+json">{!! json_encode($seoData['jsonLd'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @else
+            <script id="seo-jsonld" type="application/ld+json">[]</script>
+        @endif
+
         @vite(['resources/css/app.css', 'resources/js/app.ts'])
         <x-inertia::head>
-            <title>{{ config('app.name', 'WhatsPrime') }}</title>
+            <title>{{ $seoData['title'] }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

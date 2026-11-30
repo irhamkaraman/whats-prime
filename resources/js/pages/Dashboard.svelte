@@ -19,7 +19,6 @@
     import Send from '@lucide/svelte/icons/send';
     import AppHead from '@/components/AppHead.svelte';
     import PageHeroHeader from '@/components/design/PageHeroHeader.svelte';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import { Button } from '@/components/ui/button';
     import ApiUsageSnippetCard from '@/components/whatsapp/ApiUsageSnippetCard.svelte';
@@ -153,10 +152,13 @@
                                 </div>
                             </div>
 
-                            <StatusPill
-                                label={key.is_active ? 'Active' : 'Paused'}
-                                variant={key.is_active ? 'success' : 'neutral'}
-                            />
+                            <span
+                                class={key.is_active
+                                    ? 'text-xs font-semibold text-emerald-700 dark:text-emerald-300'
+                                    : 'text-xs font-medium text-muted-foreground'}
+                            >
+                                {key.is_active ? 'Active' : 'Paused'}
+                            </span>
                         </SurfaceCard>
                     {/each}
                 </div>
@@ -206,8 +208,8 @@
                             <div class="shrink-0 space-y-1 text-right">
                                 <span
                                     class={tx.amount >= 0
-                                        ? 'inline-flex rounded-full bg-[#E43D12]/12 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-[#B92E0B] dark:bg-[#E43D12]/22 dark:text-[#FFA2B6]'
-                                        : 'inline-flex rounded-full bg-[#EFB11D]/20 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-[#8C6203] dark:bg-[#EFB11D]/20 dark:text-[#EFB11D]'}
+                                        ? 'font-mono text-xs font-semibold tabular-nums text-[#B92E0B] dark:text-[#FFA2B6]'
+                                        : 'font-mono text-xs font-semibold tabular-nums text-[#8C6203] dark:text-[#EFB11D]'}
                                 >
                                     {tx.amount >= 0 ? `+${formatCount(tx.amount)}` : formatCount(tx.amount)}
                                 </span>

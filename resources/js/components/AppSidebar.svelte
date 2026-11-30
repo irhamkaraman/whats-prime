@@ -1,5 +1,6 @@
 <script lang="ts">
     import { Link, page } from '@inertiajs/svelte';
+    import BookOpen from '@lucide/svelte/icons/book-open';
     import KeyRound from '@lucide/svelte/icons/key-round';
     import LayoutGrid from '@lucide/svelte/icons/layout-grid';
     import MessageSquare from '@lucide/svelte/icons/message-square';
@@ -21,6 +22,7 @@
     import { dashboard } from '@/routes';
     import { index as adminQuotasIndex } from '@/routes/admin/quotas';
     import { index as apiKeysIndex } from '@/routes/api-keys';
+    import { index as docsIndex } from '@/routes/docs';
     import { index as messagesIndex } from '@/routes/messages';
     import type { NavItem } from '@/types';
 
@@ -47,6 +49,11 @@
             title: 'Messages',
             href: messagesIndex(),
             icon: MessageSquare,
+        },
+        {
+            title: 'Documentation',
+            href: docsIndex(),
+            icon: BookOpen,
         },
         ...(isAdmin
             ? [

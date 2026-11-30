@@ -12,10 +12,10 @@
     import CodeSnippetBlock, {
         type CodeTab,
     } from '@/components/design/CodeSnippetBlock.svelte';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import ThemeToggle from '@/components/design/ThemeToggle.svelte';
     import WhatsPrimeLogo from '@/components/design/WhatsPrimeLogo.svelte';
+    import GeoOverviewSection from '@/components/seo/GeoOverviewSection.svelte';
     import {
         motionHeroFloat,
         motionReveal,
@@ -24,10 +24,18 @@
     } from '@/lib/motion';
     import { cn, toUrl } from '@/lib/utils';
     import { dashboard, home, login, register } from '@/routes';
+    import { index as docsIndex } from '@/routes/docs';
 
     type HeroPreviewMode = 'text' | 'media';
 
     const auth = $derived(page.props.auth);
+    const appUrl = $derived.by(() => {
+        const configured = page.props.appUrl;
+
+        return typeof configured === 'string' && configured.length > 0
+            ? configured.replace(/\/+$/, '')
+            : 'http://localhost:8000';
+    });
 
     let previewMode = $state<HeroPreviewMode>('text');
 
@@ -41,8 +49,15 @@
   "text": "Order #4092 confirmed and ready for dispatch."
 }`,
                   response: `{
-  "data": { "status": "sent", "type": "text", "quota_charged": 1 },
-  "quota": { "text_remaining": 999, "media_remaining": 800 }
+  "data": {
+    "status": "sent",
+    "type": "text",
+    "quota_charged": 1
+  },
+  "quota": {
+    "text_remaining": 999,
+    "media_remaining": 800
+  }
 }`,
                   chargedLabel: '1 Text Credit',
               }
@@ -56,18 +71,25 @@
   "caption": "Receipt for order #4092"
 }`,
                   response: `{
-  "data": { "status": "sent", "type": "image", "quota_charged": 1 },
-  "quota": { "text_remaining": 999, "media_remaining": 799 }
+  "data": {
+    "status": "sent",
+    "type": "image",
+    "quota_charged": 1
+  },
+  "quota": {
+    "text_remaining": 999,
+    "media_remaining": 799
+  }
 }`,
                   chargedLabel: '1 Media Credit',
               },
     );
 
-    const apiTabs: CodeTab[] = [
+    const apiTabs: CodeTab[] = $derived([
         {
             id: 'text',
             label: 'Text API',
-            code: `curl -X POST https://your-domain.test/api/v1/messages/text \\
+            code: `curl -X POST ${appUrl}/api/v1/messages/text \\
   -H "Content-Type: application/json" \\
   -H "X-Api-Key: wp_key_..." \\
   -d '{"to":"6281234567890","text":"Hello from WhatsPrime API"}'`,
@@ -75,7 +97,7 @@
         {
             id: 'media',
             label: 'Media API',
-            code: `curl -X POST https://your-domain.test/api/v1/messages/media \\
+            code: `curl -X POST ${appUrl}/api/v1/messages/media \\
   -H "Content-Type: application/json" \\
   -H "X-Api-Key: wp_key_..." \\
   -d '{"to":"6281234567890","type":"document","media_url":"https://example.com/invoice.pdf","filename":"invoice.pdf"}'`,
@@ -83,10 +105,10 @@
         {
             id: 'status',
             label: 'Gateway',
-            code: `curl -X GET https://your-domain.test/api/v1/device \\
+            code: `curl -X GET ${appUrl}/api/v1/device \\
   -H "X-Api-Key: wp_key_..."`,
         },
-    ];
+    ]);
 
     const capabilities = [
         {
@@ -94,7 +116,6 @@
             description:
                 'Connect straight into a centrally operated messaging gateway. No personal phone pairing, QR juggling, or session maintenance required.',
             accent: 'vermilion',
-            tag: 'Zero Setup',
             icon: Layers,
         },
         {
@@ -102,7 +123,6 @@
             description:
                 'Issue dedicated wp_key_... credentials for every environment or service with independent text and media caps, instant rotation, and one-click disable.',
             accent: 'rose',
-            tag: 'Granular Control',
             icon: KeyRound,
         },
         {
@@ -110,7 +130,6 @@
             description:
                 'Dispatch text, images, and PDF documents directly from your console or integrate cleanly via predictable JSON REST endpoints.',
             accent: 'gold',
-            tag: 'Developer Ready',
             icon: Send,
         },
         {
@@ -118,7 +137,6 @@
             description:
                 'Inspect outbound and inbound traffic by type or direction alongside an auditable ledger tracking every credit deduction and adjustment.',
             accent: 'pink',
-            tag: 'Full Visibility',
             icon: Activity,
         },
     ] as const;
@@ -148,12 +166,43 @@
     ];
 </script>
 
-<AppHead title="Shared WhatsApp API Platform" />
+<AppHead />
 
 <div
     class="bg-background text-foreground relative min-h-svh overflow-x-clip"
 >
-    <div class="bg-prime-glow pointer-events-none absolute inset-x-0 top-0 h-[44rem]"></div>
+    <!-- Seamless Full-Page Atmospheric Gradient Canvas -->
+    <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+        <div
+            class="bg-prime-glow absolute inset-x-0 top-0 h-[68rem] [mask-image:linear-gradient(to_bottom,black_0%,black_58%,transparent_100%)]"
+        ></div>
+
+        <div
+            class="absolute -top-44 -left-32 size-[36rem] rounded-full bg-linear-to-br from-[#E43D12]/16 via-[#D6536D]/10 to-transparent blur-[110px] dark:from-[#E43D12]/20 dark:via-[#D6536D]/12"
+            use:motionHeroFloat={{ y: 14, duration: 9 }}
+        ></div>
+
+        <div
+            class="absolute top-12 -right-36 size-[34rem] rounded-full bg-linear-to-bl from-[#D6536D]/14 via-[#FFA2B6]/12 to-transparent blur-[115px] dark:from-[#D6536D]/18 dark:via-[#FFA2B6]/10"
+            use:motionHeroFloat={{ y: 12, duration: 11 }}
+        ></div>
+
+        <div
+            class="absolute top-[28rem] left-[38%] size-[32rem] -translate-x-1/2 rounded-full bg-radial from-[#EFB11D]/12 via-[#FFA2B6]/6 to-transparent blur-[120px] dark:from-[#EFB11D]/14 dark:via-[#E43D12]/6"
+            use:motionHeroFloat={{ y: 10, duration: 10 }}
+        ></div>
+
+        <div
+            class="absolute top-[64rem] -left-24 size-[34rem] rounded-full bg-radial from-[#FFA2B6]/14 via-[#D6536D]/6 to-transparent blur-[120px] dark:from-[#D6536D]/12 dark:via-[#E43D12]/5"
+        ></div>
+
+        <div
+            class="absolute right-0 bottom-20 size-[34rem] rounded-full bg-radial from-[#EFB11D]/12 via-[#E43D12]/6 to-transparent blur-[120px] dark:from-[#E43D12]/12 dark:via-[#EFB11D]/6"
+        ></div>
+    </div>
 
     <header class="relative z-10">
         <div
@@ -170,6 +219,13 @@
                 aria-label="Primary"
                 class="flex shrink-0 items-center gap-2 sm:gap-3"
             >
+                <Link
+                    href={toUrl(docsIndex())}
+                    class="inline-flex h-10 items-center rounded-full px-3 text-xs font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:bg-[var(--surface-subtle)] hover:text-foreground sm:h-11 sm:px-4 sm:text-sm"
+                >
+                    Docs
+                </Link>
+
                 <ThemeToggle compact />
 
                 {#if auth.user}
@@ -207,17 +263,6 @@
                 class="grid items-center gap-12 lg:grid-cols-12 lg:gap-12"
             >
                 <div class="space-y-8 lg:col-span-6" use:motionReveal={{ y: 22 }}>
-                    <div
-                        class="inline-block"
-                        use:motionHeroFloat={{ y: 4, duration: 4.5 }}
-                    >
-                        <StatusPill
-                            label="Shared WhatsApp API Platform"
-                            variant="accent"
-                            pulse={true}
-                        />
-                    </div>
-
                     <h1
                         class="text-[clamp(2.75rem,6vw,5.25rem)] leading-[1.03] font-bold tracking-[-0.03em] text-foreground"
                     >
@@ -315,18 +360,11 @@
                             <div
                                 class="flex flex-wrap items-center justify-between gap-3"
                             >
-                                <div class="flex items-center gap-2.5">
-                                    <StatusPill
-                                        label="Gateway Active"
-                                        variant="success"
-                                        pulse={true}
-                                    />
-                                    <span
-                                        class="text-xs font-medium text-muted-foreground"
-                                    >
-                                        Shared Pool
-                                    </span>
-                                </div>
+                                <span
+                                    class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                                >
+                                    Shared Pool Preview
+                                </span>
 
                                 <div
                                     role="group"
@@ -372,7 +410,7 @@
                                         {heroPreview.endpoint}
                                     </span>
                                     <span
-                                        class="rounded-full bg-[#E43D12]/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#EFB11D]"
+                                        class="font-mono text-[11px] font-semibold text-[#EFB11D]"
                                     >
                                         X-Api-Key: wp_key_...
                                     </span>
@@ -465,7 +503,7 @@
                         padding="lg"
                         class="flex flex-col justify-between gap-6"
                     >
-                        <div class="flex items-start justify-between gap-4">
+                        <div class="flex items-start justify-start">
                             <span
                                 class={cn(
                                     'inline-flex size-12 shrink-0 items-center justify-center rounded-2xl',
@@ -479,12 +517,6 @@
                                 )}
                             >
                                 <Icon class="size-6" />
-                            </span>
-
-                            <span
-                                class="rounded-full bg-[var(--surface-subtle)] px-3 py-1 text-xs font-semibold text-muted-foreground"
-                            >
-                                {item.tag}
                             </span>
                         </div>
 
@@ -617,6 +649,8 @@
             </div>
         </section>
 
+        <GeoOverviewSection />
+
         <!-- Editorial Bottom CTA -->
         <section
             class="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-12"
@@ -678,9 +712,29 @@
             class="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-4 px-5 py-10 sm:flex-row sm:items-center sm:px-8 lg:px-12"
         >
             <WhatsPrimeLogo size="sm" showWordmark={true} />
-            <p class="text-sm text-muted-foreground">
-                WhatsPrime — Managed Shared WhatsApp Gateway & Quota Platform.
-            </p>
+            <div class="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+                <Link
+                    href={toUrl(docsIndex())}
+                    class="font-medium text-foreground transition-colors hover:text-[#E43D12]"
+                >
+                    Documentation
+                </Link>
+                <a
+                    href="/llms.txt"
+                    class="transition-colors hover:text-foreground"
+                >
+                    llms.txt
+                </a>
+                <a
+                    href="/sitemap.xml"
+                    class="transition-colors hover:text-foreground"
+                >
+                    Sitemap
+                </a>
+                <span>
+                    WhatsPrime — Free Shared WhatsApp API Gateway (1,000 Free Messages/Month).
+                </span>
+            </div>
         </div>
     </footer>
 </div>

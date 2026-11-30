@@ -4,10 +4,18 @@ use App\Http\Controllers\Admin\QuotaManagementController;
 use App\Http\Controllers\Admin\WahaSessionController;
 use App\Http\Controllers\ApiKeyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocsController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
+Route::get('docs', DocsController::class)->name('docs.index');
+
+Route::get('robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
+Route::get('llms-full.txt', [SeoController::class, 'llmsFull'])->name('seo.llms-full');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');

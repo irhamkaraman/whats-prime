@@ -17,7 +17,7 @@ class DeviceResource extends JsonResource
     public function toArray(Request $request): array
     {
         $viewer = $request->user() ?? $request->attributes->get('api_user');
-        $isOwner = $viewer !== null && $viewer->id === $this->user_id;
+        $isOwner = ! $request->is('api/*') && $viewer !== null && $viewer->id === $this->user_id;
 
         return [
             'id' => $this->public_id,

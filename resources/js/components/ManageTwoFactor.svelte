@@ -2,7 +2,6 @@
     import { Form } from '@inertiajs/svelte';
     import ShieldCheck from '@lucide/svelte/icons/shield-check';
     import { onDestroy } from 'svelte';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import Heading from '@/components/Heading.svelte';
     import TwoFactorRecoveryCodes from '@/components/TwoFactorRecoveryCodes.svelte';
@@ -37,10 +36,13 @@
                 title="Two-factor authentication"
                 description="Manage your two-factor authentication settings"
             />
-            <StatusPill
-                label={twoFactorEnabled ? 'Enabled' : 'Disabled'}
-                variant={twoFactorEnabled ? 'success' : 'neutral'}
-            />
+            <span
+                class={twoFactorEnabled
+                    ? 'text-xs font-semibold text-emerald-700 dark:text-emerald-300'
+                    : 'text-xs font-medium text-muted-foreground'}
+            >
+                {twoFactorEnabled ? 'Enabled' : 'Disabled'}
+            </span>
         </div>
 
         {#if !twoFactorEnabled}

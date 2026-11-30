@@ -16,7 +16,6 @@
         update as updateApiKey,
     } from '@/actions/App/Http/Controllers/ApiKeyController';
     import ConfirmDialog from '@/components/design/ConfirmDialog.svelte';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import TonalSelect, {
         type SelectOption,
@@ -200,15 +199,17 @@
                     <SurfaceCard tone="raised" padding="md" class="min-w-0 space-y-6">
                         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                             <div class="min-w-0 space-y-2">
-                                <div class="flex flex-wrap items-center gap-2.5">
+                                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                                     <h3 class="text-lg font-semibold text-foreground">
                                         {key.name}
                                     </h3>
-                                    <StatusPill
-                                        label={key.is_active ? 'Active' : 'Paused'}
-                                        variant={key.is_active ? 'success' : 'neutral'}
-                                        pulse={key.is_active}
-                                    />
+                                    <span
+                                        class={key.is_active
+                                            ? 'text-xs font-semibold text-emerald-700 dark:text-emerald-300'
+                                            : 'text-xs font-medium text-muted-foreground'}
+                                    >
+                                        {key.is_active ? 'Active' : 'Paused'}
+                                    </span>
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

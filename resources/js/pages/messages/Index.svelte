@@ -16,7 +16,6 @@
     import ChevronRight from '@lucide/svelte/icons/chevron-right';
     import AppHead from '@/components/AppHead.svelte';
     import PageHeroHeader from '@/components/design/PageHeroHeader.svelte';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import TonalSelect, {
         type SelectOption,
@@ -110,14 +109,7 @@
         eyebrow="Messaging"
         title="Messages & Delivery Logs"
         subtitle="Send text, image, or document messages through the shared gateway and filter your delivery history."
-    >
-        {#snippet actions()}
-            <StatusPill
-                label={`${formatCount(quotaSummary.text_remaining)} Text · ${formatCount(quotaSummary.media_remaining)} Media`}
-                variant="accent"
-            />
-        {/snippet}
-    </PageHeroHeader>
+    />
 
     <SendMessageCard {sharedDevices} {apiKeys} />
 

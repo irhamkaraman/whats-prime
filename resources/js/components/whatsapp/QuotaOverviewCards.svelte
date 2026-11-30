@@ -4,7 +4,6 @@
     import MessageSquareText from '@lucide/svelte/icons/message-square-text';
     import Radio from '@lucide/svelte/icons/radio';
     import StatMetricCard from '@/components/design/StatMetricCard.svelte';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import SurfaceCard from '@/components/design/SurfaceCard.svelte';
     import { formatCount, quotaPercentage } from '@/lib/whatsappFormatters';
     import type { QuotaSummary, SharedGatewayInfo } from '@/types';
@@ -39,10 +38,6 @@
             : wahaReachable
               ? 'Waiting Admin'
               : 'Offline',
-    );
-
-    const gatewayVariant = $derived<'success' | 'warning' | 'danger'>(
-        isGatewayWorking ? 'success' : wahaReachable ? 'warning' : 'danger',
     );
 
     const gatewayDescription = $derived(
@@ -99,13 +94,6 @@
         <div class="space-y-3">
             <div class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 {gatewayLabel}
-            </div>
-            <div>
-                <StatusPill
-                    label={gatewayLabel}
-                    variant={gatewayVariant}
-                    pulse={isGatewayWorking}
-                />
             </div>
             <p class="text-sm leading-relaxed text-muted-foreground">
                 {gatewayDescription}

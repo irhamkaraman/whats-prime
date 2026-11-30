@@ -47,11 +47,24 @@ class AppServiceProvider extends ServiceProvider
 
     protected function configureRateLimiters(): void
     {
-        RateLimiter::for('client-api', function (Request $request): Limit {
-            $device = $request->attributes->get('api_device');
-            $key = $device !== null ? 'device:'.$device->id : 'ip:'.$request->ip();
+        RateLimiter::for('api-ip', function (Request $request): Limit {
+            return Limit::perMinute(120)->by('ip:'.(string) $request->ip());
+        });
 
-            return Limit::perMinute(60)->by($key);
+        RateLimiter::for('client-api', function (Request $request): Limit {
+            $apiKey = $request->attributes->get('api_key');
+
+            if ($apiKey !== null) {
+                return Limit::perMinute(60)->by('api_key:'.$apiKey->id);
+            }
+
+            $apiUser = $request->attributes->get('api_user');
+
+            if ($apiUser !== null) {
+                return Limit::perMinute(60)->by('user:'.$apiUser->id);
+            }
+
+            return Limit::perMinute(60)->by('ip:'.(string) $request->ip());
         });
 
         RateLimiter::for('waha-webhook', function (Request $request): Limit {

@@ -2,7 +2,6 @@
     import DataTableOrCards, {
         type DataColumn,
     } from '@/components/design/DataTableOrCards.svelte';
-    import StatusPill from '@/components/design/StatusPill.svelte';
     import { formatCount, formatShortDate } from '@/lib/whatsappFormatters';
     import type { MessageLogItem } from '@/types';
 
@@ -22,20 +21,18 @@
         { key: 'quota', label: 'Quota', align: 'right' },
     ];
 
-    function messageStatusVariant(
-        status: MessageLogItem['status'],
-    ): 'success' | 'warning' | 'danger' | 'neutral' {
+    function messageStatusTextClass(status: MessageLogItem['status']): string {
         switch (status) {
             case 'sent':
             case 'delivered':
             case 'received':
-                return 'success';
+                return 'text-emerald-700 dark:text-emerald-300';
             case 'queued':
-                return 'warning';
+                return 'text-[#9E7005] dark:text-[#EFB11D]';
             case 'failed':
-                return 'danger';
+                return 'text-[#B83254] dark:text-[#FFA2B6]';
             default:
-                return 'neutral';
+                return 'text-muted-foreground';
         }
     }
 
@@ -55,11 +52,12 @@
         <td class="px-4 py-3.5 text-xs whitespace-nowrap text-muted-foreground first:rounded-l-2xl">
             {formatShortDate(msg.created_at)}
         </td>
-        <td class="px-4 py-3.5">
-            <StatusPill
-                label={msg.direction === 'outbound' ? 'Outbound' : 'Inbound'}
-                variant={msg.direction === 'outbound' ? 'accent' : 'neutral'}
-            />
+        <td
+            class={msg.direction === 'outbound'
+                ? 'px-4 py-3.5 text-xs font-semibold text-[#E43D12]'
+                : 'px-4 py-3.5 text-xs font-medium text-muted-foreground'}
+        >
+            {msg.direction === 'outbound' ? 'Outbound' : 'Inbound'}
         </td>
         <td class="px-4 py-3.5 text-xs font-medium uppercase text-foreground">
             {msg.message_type}
@@ -77,11 +75,8 @@
                 </div>
             {/if}
         </td>
-        <td class="px-4 py-3.5">
-            <StatusPill
-                label={msg.status}
-                variant={messageStatusVariant(msg.status)}
-            />
+        <td class={`px-4 py-3.5 text-xs font-semibold capitalize ${messageStatusTextClass(msg.status)}`}>
+            {msg.status}
         </td>
         <td class="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-foreground last:rounded-r-2xl">
             {formatCount(msg.quota_charged)}
@@ -90,20 +85,22 @@
 
     {#snippet card(msg)}
         <div class="flex min-w-0 flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                    <StatusPill
-                        label={msg.direction === 'outbound' ? 'Outbound' : 'Inbound'}
-                        variant={msg.direction === 'outbound' ? 'accent' : 'neutral'}
-                    />
-                    <span class="rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium uppercase text-foreground">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span
+                        class={msg.direction === 'outbound'
+                            ? 'font-semibold text-[#E43D12]'
+                            : 'font-medium text-muted-foreground'}
+                    >
+                        {msg.direction === 'outbound' ? 'Outbound' : 'Inbound'}
+                    </span>
+                    <span class="font-medium uppercase text-muted-foreground">
                         {msg.message_type}
                     </span>
                 </div>
-                <StatusPill
-                    label={msg.status}
-                    variant={messageStatusVariant(msg.status)}
-                />
+                <span class={`font-semibold capitalize ${messageStatusTextClass(msg.status)}`}>
+                    {msg.status}
+                </span>
             </div>
 
             <div class="min-w-0 space-y-1">
